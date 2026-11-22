@@ -6,23 +6,12 @@ import { getAssessments } from '@/lib/firebase/assessment';
 import { serializeTimestamps } from '@/lib/utils';
 
 export const metadata: Metadata = {
-    title: 'DeshExam Studio | প্রেজেন্টেশন স্টুডিও',
-    description: 'DeshExam Studio — প্রেজেন্টেশন সাজান, থিম ও রেকর্ডিং বাছুন, আর এক ক্লিকে প্রেজেন্ট করুন।',
+    title: 'DeshExam Studio | সঠিক প্রস্তুতি, সফলতার পথে',
+    description: 'DeshExam Studio — লাইভ ক্লাস, মক টেস্ট, কোর্সসমূহ ও 4K ভিডিও রেকর্ডিং স্টুডিও।',
 };
 
 export const dynamic = 'force-dynamic';
 
-const FIREBASE_COLLECTIONS = [
-    { name: 'mockTests', type: 'Mock Test' },
-    { name: 'quizzes', type: 'Quiz' },
-    { name: 'practiceSets', type: 'Practice Set' },
-] as const;
-
-/**
- * Loads the same live assessment list as /presentation (hardcoded first,
- * then Firebase, deduped by slug/id, only tests that have questions).
- * Kept in this page so /presentation stays untouched.
- */
 export default async function StudioPage() {
     const hardcodedMockTests = (getAllHardcodedMockTests() || []).map(t => ({ ...t, type: 'Mock Test' }));
     const hardcodedQuizzes = (getAllHardcodedQuizzes() || []).map(t => ({ ...t, type: 'Quiz' }));
@@ -79,11 +68,5 @@ export default async function StudioPage() {
 
     const serializedAssessments = JSON.parse(JSON.stringify(serializeTimestamps(allAssessments)));
 
-    return (
-        <div className="min-h-screen bg-[#040a16] py-8 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-7xl mx-auto">
-                <StudioClient assessments={serializedAssessments} />
-            </div>
-        </div>
-    );
+    return <StudioClient assessments={serializedAssessments} />;
 }
