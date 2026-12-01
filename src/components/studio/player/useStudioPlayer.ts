@@ -12,8 +12,8 @@ export function formatStudioTime(totalSeconds: number): string {
  * Timer runs only while question slides are on screen.
  * Each question is scored once, the first time an option is picked.
  */
-export function useStudioPlayer(total: number) {
-  const [stage, setStage] = useState<StudioStage>("launch");
+export function useStudioPlayer(total: number, initialStage: StudioStage = "questions") {
+  const [stage, setStage] = useState<StudioStage>(initialStage);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [answers, setAnswers] = useState<
@@ -88,7 +88,7 @@ export function useStudioPlayer(total: number) {
     setSelected(null);
     setIndex(0);
     setElapsed(0);
-    setStage("launch");
+    setStage("questions");
   }, []);
 
   return {

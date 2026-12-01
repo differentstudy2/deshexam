@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
-import { X } from "lucide-react";
-import { isDarkStudioTheme, studioThemeBg } from "./themes";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useStudioPlayer } from "./useStudioPlayer";
 import { useStudioRecording } from "./useStudioRecording";
 import LaunchScreen from "./LaunchScreen";
-import QuestionSlide from "./QuestionSlide";
+import DeshExamQuizVerticalPlayer from "./DeshExamQuizVerticalPlayer";
+import DeshExamQuizLandscapePlayer from "./DeshExamQuizLandscapePlayer";
 import EndScreen from "./EndScreen";
 import RecordingButton from "./RecordingButton";
+import { DEFAULT_STUDIO_QUESTIONS } from "./questions";
 import type { StudioPlayerProps } from "./types";
 
 /**
- * Studio player — the small main file. It only composes the stages:
- * launch → questions → result. State lives in useStudioPlayer,
- * each screen lives in its own file. The recorder hook lives here so
- * one recording survives stage changes.
+ * Studio player — full page immersive overlay (matching PresentationOverlay)
+ * Supports:
+ * 1. 16:9 Landscape Full Page (DeshExamQuiz with Top Scorers, Live Chat, Clock, 2x2 Options, Palette, Presenter Camera)
+ * 2. 9:16 Vertical (DeshExamQuizVertical for YouTube Shorts, Reels, and Mobile Studio)
  */
 export default function StudioPlayer({
   questions,
@@ -23,46 +24,42 @@ export default function StudioPlayer({
   theme,
   recordingQuality,
   onClose,
-  onThemeChange,
-  onRecordingQualityChange,
 }: StudioPlayerProps) {
-  const total = questions.length;
-  const p = useStudioPlayer(total);
+  const [mounted, setMounted] = useState(false);
+
+  // Fallback to high-quality default questions if empty
+  const activeQuestions =
+    questions && questions.length > 0 ? questions : DEFAULT_STUDIO_QUESTIONS;
+
+  const total = activeQuestions.length;
+  // Start directly in 'questions' stage for instant quiz playback
+  const p = useStudioPlayer(total, "questions");
   const rec = useStudioRecording(test.title, recordingQuality);
-  const dark = isDarkStudioTheme(theme);
-  const q = questions[p.index];
+  const q = activeQuestions[p.index];
   const { stage, next, prev } = p;
+
+  // Player layout mode: default to 'widescreen' (16:9 full page)
+  const [playerMode, setPlayerMode] = useState<"widescreen" | "vertical">("widescreen");
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (stage !== "questions") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [stage, next, prev]);
+  }, [stage, next, prev, onClose]);
 
-  return (
-    <div
-      // z-[110] sits above the site cookie banner (z-[100]) so nothing
-      // covers the player while it is open.
-      className={`fixed inset-0 z-[110] overflow-y-auto ${studioThemeBg(theme)} ${
-        dark ? "text-white" : "text-slate-900"
-      }`}
-    >
-      <button
-        onClick={onClose}
-        aria-label="বন্ধ করুন"
-        className={`absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full font-black shadow-lg transition-transform hover:scale-110 ${
-          dark
-            ? "bg-white/10 text-white hover:bg-white/20"
-            : "bg-white text-slate-700 hover:bg-slate-100"
-        }`}
-      >
-        <X className="h-5 w-5" />
-      </button>
+  if (!mounted) return null;
 
+  const content = (
+    <div className="fixed inset-0 z-[99999] w-screen h-screen overflow-hidden bg-black text-white select-none">
       {stage === "launch" && (
         <LaunchScreen
           test={test}
@@ -73,29 +70,43 @@ export default function StudioPlayer({
       )}
 
       {stage === "questions" && q && (
-        <QuestionSlide
-          question={q}
-          index={p.index}
-          total={total}
-          selected={p.selected}
-          recordedKey={p.answers[p.index]?.key ?? null}
-          dark={dark}
-          elapsed={p.elapsed}
-          correctCount={p.correct}
-          wrongCount={p.wrong}
-          test={test}
-          answers={p.answers}
-          onPick={(key, isCorrect) => p.pick(p.index, key, isCorrect)}
-          onNext={p.next}
-          onJump={p.goTo}
-          onRetry={p.retryCurrent}
-          theme={theme}
-          recordingQuality={recordingQuality}
-          onThemeChange={onThemeChange}
-          onRecordingQualityChange={onRecordingQualityChange}
-          isRecording={rec.state === "recording" || rec.state === "paused"}
-          recording={<RecordingButton rec={rec} />}
-        />
+        playerMode === "vertical" ? (
+          <DeshExamQuizVerticalPlayer
+            question={q}
+            index={p.index}
+            total={total}
+            test={test}
+            selected={p.selected}
+            answers={p.answers}
+            onPick={(key, isCorrect) => p.pick(p.index, key, isCorrect)}
+            onNext={p.next}
+            onPrev={p.prev}
+            onJump={p.goTo}
+            onRetry={p.retryCurrent}
+            onClose={onClose}
+            playerMode={playerMode}
+            onToggleMode={setPlayerMode}
+            recordingButton={<RecordingButton rec={rec} />}
+          />
+        ) : (
+          <DeshExamQuizLandscapePlayer
+            question={q}
+            index={p.index}
+            total={total}
+            test={test}
+            selected={p.selected}
+            answers={p.answers}
+            onPick={(key, isCorrect) => p.pick(p.index, key, isCorrect)}
+            onNext={p.next}
+            onPrev={p.prev}
+            onJump={p.goTo}
+            onRetry={p.retryCurrent}
+            onClose={onClose}
+            playerMode={playerMode}
+            onToggleMode={setPlayerMode}
+            recordingButton={<RecordingButton rec={rec} />}
+          />
+        )
       )}
 
       {stage === "end" && (
@@ -113,4 +124,6 @@ export default function StudioPlayer({
       )}
     </div>
   );
+
+  return createPortal(content, document.body);
 }

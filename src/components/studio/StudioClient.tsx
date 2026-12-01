@@ -12,6 +12,7 @@ import StudioScreenRecorder from './StudioScreenRecorder';
 import StudioGraphicsBranding from './StudioGraphicsBranding';
 import StudioVault from './StudioVault';
 import StudioPlayer from './player/StudioPlayer';
+import { DEFAULT_STUDIO_QUESTIONS } from './player/questions';
 import PresentationOverlay from '@/components/assessment/PresentationOverlay';
 import type { StudioTest } from './player/types';
 import {
@@ -70,45 +71,53 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
         difficulty: test.difficulty ?? test.level ?? undefined,
     });
 
-    // Launch into lightweight StudioPlayer
+    // Launch into full Studio Pro Quiz Player (16:9 Landscape / 9:16 Vertical)
     const handlePresent = async (test: any) => {
-        const studioTest = toStudioTest(test);
-        if (test.questions && test.questions.length > 0) {
+        const studioTest = toStudioTest(test || {});
+        if (test?.questions && test.questions.length > 0) {
             setActive({ test: studioTest, questions: test.questions });
             return;
         }
-        if (test.questionIds && test.questionIds.length > 0) {
+        if (test?.questionIds && test.questionIds.length > 0) {
             setIsLoadingPlayer(true);
             try {
                 const { getQuestionsByIds } = await import('@/lib/firebase/question-bank');
                 const questions = await getQuestionsByIds(test.questionIds);
-                setActive({ test: studioTest, questions });
+                setActive({
+                    test: studioTest,
+                    questions: questions && questions.length > 0 ? questions : DEFAULT_STUDIO_QUESTIONS,
+                });
+                return;
             } catch (e) {
                 console.error('Failed to load questions', e);
             } finally {
                 setIsLoadingPlayer(false);
             }
         }
+        // Fallback: Always open player immediately with default WBCS/WPSC questions
+        setActive({ test: studioTest, questions: DEFAULT_STUDIO_QUESTIONS });
     };
 
     // Launch into full PresentationOverlay (Whiteboard, Math, Live Draw, Confetti, TTS)
     const handleLaunchOverlay = async (test: any) => {
-        if (test.questions && test.questions.length > 0) {
+        if (test?.questions && test.questions.length > 0) {
             setOverlayActive(test);
             return;
         }
-        if (test.questionIds && test.questionIds.length > 0) {
+        if (test?.questionIds && test.questionIds.length > 0) {
             setIsLoadingPlayer(true);
             try {
                 const { getQuestionsByIds } = await import('@/lib/firebase/question-bank');
                 const questions = await getQuestionsByIds(test.questionIds);
-                setOverlayActive({ ...test, questions });
+                setOverlayActive({ ...test, questions: questions && questions.length > 0 ? questions : DEFAULT_STUDIO_QUESTIONS });
+                return;
             } catch (e) {
                 console.error('Failed to load questions for overlay', e);
             } finally {
                 setIsLoadingPlayer(false);
             }
         }
+        setOverlayActive({ ...(test || {}), questions: DEFAULT_STUDIO_QUESTIONS });
     };
 
     return (
@@ -117,7 +126,7 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
             {currentTab === 'dashboard' && (
                 <StudioDashboardView
                     tests={assessments}
-                    onStartTest={handleLaunchOverlay}
+                    onStartTest={handlePresent}
                     onSwitchToLive={() => setCurrentTab('live_class')}
                     onSwitchToMockTests={() => setCurrentTab('mock_tests')}
                 />
@@ -126,8 +135,8 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
             {/* View 2: Live Class Studio Stage (Image 2) */}
             {currentTab === 'live_class' && (
                 <StudioLiveClassView
-                    onOpenQuiz={() => assessments[0] && handlePresent(assessments[0])}
-                    onOpenMockTest={() => assessments[0] && handleLaunchOverlay(assessments[0])}
+                    onOpenQuiz={() => handlePresent(assessments[0] || {})}
+                    onOpenMockTest={() => handlePresent(assessments[0] || {})}
                 />
             )}
 
@@ -215,7 +224,7 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                                     </div>
                                 </div>
                                 <button
-                                    onClick={() => assessments[0] && handleLaunchOverlay(assessments[0])}
+                                    onClick={() => handleLaunchOverlay(assessments[0] || { title: c.title, type: 'Mock Test' })}
                                     className="mt-4 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1 shadow transition-transform active:scale-95"
                                 >
                                     কোর্সে যোগ দিন ➔
@@ -308,9 +317,11 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                 <div className="fixed inset-0 z-[120] overflow-hidden bg-gray-950">
                     <PresentationOverlay
                         questions={overlayActive.questions}
-                        classLine={overlayActive.title}
-                        chapterName={overlayActive.chapter || overlayActive.title}
+                        classLine={overlayActive.title || 'DeshExam Studio'}
+                        chapterName={overlayActive.chapter || overlayActive.title || 'DeshExam Studio'}
                         topicName={overlayActive.topic || overlayActive.type || 'মক টেস্ট'}
+                        testLanguage={overlayActive.language}
+                        autoStart={true}
                         durationMin={overlayActive.durationMin}
                         totalMarks={overlayActive.totalMarks}
                         negativeMarking={overlayActive.negativeMarking}
