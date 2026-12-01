@@ -152,10 +152,8 @@ export function DeshExamQuiz({
                   {presentationStage === "outro" && (
                     <PresentationResultScreen
                       displayTitle={displayTitle}
-                      displayTaxonomy={displayTaxonomy}
                       questionCount={questions?.length || 0}
                       sessionScore={sessionScore}
-                      isDarkMode={isDarkMode}
                       uiLang={uiLang}
                       onRetake={onRetake}
                       onFinish={closePresentation}
