@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Video, Square, Play, Pause, Sliders, Settings } from "lucide-react";
+import { Video, Square, Play, Pause, Sliders, Settings, Film } from "lucide-react";
 import { getStudioChromeTheme, type StudioChromeThemeId } from "../data/studioChromeThemes";
 
 export interface LeftSidebarProps {
@@ -27,6 +27,7 @@ export interface LeftSidebarProps {
   setShowAudioSettings?: (val: boolean) => void;
   isSettingsOpen?: boolean;
   setIsSettingsOpen?: (val: boolean) => void;
+  onOpenAutoMp4?: () => void;
 }
 
 function formatRecTime(totalSecs: number): string {
@@ -49,6 +50,7 @@ export function LeftSidebar({
   setShowAudioSettings,
   isSettingsOpen,
   setIsSettingsOpen,
+  onOpenAutoMp4,
 }: LeftSidebarProps) {
   const theme = getStudioChromeTheme(chromeTheme);
   const [recSeconds, setRecSeconds] = useState(0);
@@ -161,6 +163,17 @@ export function LeftSidebar({
             />
           </button>
         </div>
+
+        {onOpenAutoMp4 && (
+          <button
+            onClick={onOpenAutoMp4}
+            className="w-full h-9 px-2.5 rounded-xl bg-gradient-to-r from-amber-400/20 to-yellow-500/15 hover:from-amber-400/30 hover:to-yellow-500/25 border border-amber-400/35 text-amber-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all shadow-md"
+            title="স্ক্রিন রেকর্ডিং ছাড়াই সরাসরি MP4 ভিডিও বানান"
+          >
+            <Film className="w-3.5 h-3.5 text-amber-300" />
+            অটো MP4 ভিডিও
+          </button>
+        )}
       </div>
 
       {/* Clean reserved space for future planned studio widgets */}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, Eye, FileText, Play, Sparkles } from "lucide-react";
+import { Clock, Eye, FileText, Film, Play, Sparkles } from "lucide-react";
 import { toBn } from "@/lib/wb-board";
 import { getStudioQuestionCount } from "@/lib/studio";
 
@@ -22,11 +22,13 @@ export default function StudioCardGrid({
   loading,
   onPresent,
   onLaunchOverlay,
+  onAutoVideo,
 }: {
   tests: any[];
   loading: boolean;
   onPresent: (test: any) => void;
   onLaunchOverlay?: (test: any) => void;
+  onAutoVideo?: (test: any) => void;
 }) {
   if (tests.length === 0) {
     return (
@@ -100,6 +102,18 @@ export default function StudioCardGrid({
                   স্টুডিও প্লেয়ার
                 </button>
               </div>
+
+              {onAutoVideo && (
+                <button
+                  onClick={() => onAutoVideo(test)}
+                  disabled={loading}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/20 to-yellow-500/15 hover:from-amber-500/30 hover:to-yellow-500/25 py-2 text-xs font-extrabold text-amber-200 transition-colors disabled:opacity-60"
+                  title="স্ক্রিন রেকর্ডিং ছাড়াই সরাসরি MP4 ভিডিও বানান"
+                >
+                  <Film className="h-3.5 w-3.5 text-amber-300" />
+                  অটো MP4 ভিডিও বানান (স্ক্রিন রেকর্ডিং ছাড়াই)
+                </button>
+              )}
 
               <Link
                 href={`/presentation/${slug}`}

@@ -144,6 +144,7 @@ import { FooterControlBar } from "./presentation/components/FooterControlBar";
 import { WhiteboardOverlay } from "./presentation/components/WhiteboardOverlay";
 import { LeftSidebar } from "./presentation/components/LeftSidebar";
 import { RightSidebar } from "./presentation/components/RightSidebar";
+import StudioAutoVideoModal from "@/components/studio/exporter/StudioAutoVideoModal";
 import {
   exportSlidesAsImage,
   exportSlidesAsPdf,
@@ -188,6 +189,7 @@ export default function PresentationOverlay({
     userProfile?.subscriptionPlan === "pass";
 
   const [isOpen, setIsOpen] = useState(autoStart === true);
+  const [showAutoMp4Modal, setShowAutoMp4Modal] = useState(false);
 
   useEffect(() => {
     if (autoStart) {
@@ -1785,6 +1787,7 @@ export default function PresentationOverlay({
           setShowAudioSettings={setShowAudioSettings}
           isSettingsOpen={isSettingsOpen}
           setIsSettingsOpen={setIsSettingsOpen}
+          onOpenAutoMp4={() => setShowAutoMp4Modal(true)}
         />
 
         {/* Main Presentation Area */}
@@ -2257,6 +2260,7 @@ export default function PresentationOverlay({
             toggleWebcam={toggleWebcam}
             uiLang={uiLang}
             user={user}
+            onOpenAutoMp4={() => setShowAutoMp4Modal(true)}
           />
         </div>
 
@@ -2552,6 +2556,21 @@ export default function PresentationOverlay({
           }
         />
       ))}
+      {/* Auto MP4 Video Generator Modal */}
+      {showAutoMp4Modal && (
+        <StudioAutoVideoModal
+          test={{
+            title: chapterName || classLine || "DeshExam Quiz",
+            examName: classLine,
+            chapter: chapterName,
+            subject: topicName,
+            durationMinutes: durationMin,
+            type: typeLabel,
+          }}
+          questions={questions}
+          onClose={() => setShowAutoMp4Modal(false)}
+        />
+      )}
     </>,
     document.body,
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X, ChevronLeft, ChevronRight, Play, Pause, Settings, Pen, Focus, MousePointer2, Maximize, Minimize, LayoutGrid, Sun, Moon, Square, Presentation, Music, Keyboard, Printer, Globe, ImageDown, FileDown, Video, Sliders, Camera } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Play, Pause, Settings, Pen, Focus, MousePointer2, Maximize, Minimize, LayoutGrid, Sun, Moon, Square, Presentation, Music, Keyboard, Printer, Globe, ImageDown, FileDown, Video, Sliders, Camera, Film } from "lucide-react";
 import { toBanglaNumber } from "../data/localeMaps";
 import { getStudioChromeTheme } from "../data/studioChromeThemes";
 
@@ -62,6 +62,7 @@ export function FooterControlBar({
   toggleWebcam,
   uiLang,
   user,
+  onOpenAutoMp4,
 }: any) {
   const theme = getStudioChromeTheme(chromeTheme);
   return (
@@ -254,6 +255,18 @@ export function FooterControlBar({
                     ) : (
                       <Pause className="w-5 h-5 md:w-6 md:h-6 fill-current" />
                     )}
+                  </button>
+                )}
+
+                {/* Auto MP4 Export Button (Always visible on all screen sizes) */}
+                {onOpenAutoMp4 && (
+                  <button
+                    onClick={onOpenAutoMp4}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 md:px-3 md:py-2 rounded-full bg-gradient-to-r from-amber-400/20 to-yellow-500/20 hover:from-amber-400/35 hover:to-yellow-500/35 border border-amber-400/40 text-amber-200 text-xs font-extrabold transition-all shrink-0 shadow-sm"
+                    title="স্ক্রিন রেকর্ডিং ছাড়াই সরাসরি অটো MP4 ভিডিও বানান"
+                  >
+                    <Film className="w-4 h-4 text-amber-300" />
+                    <span className="hidden sm:inline">অটো MP4</span>
                   </button>
                 )}
 

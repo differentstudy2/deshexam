@@ -12,6 +12,7 @@ import StudioScreenRecorder from './StudioScreenRecorder';
 import StudioGraphicsBranding from './StudioGraphicsBranding';
 import StudioVault from './StudioVault';
 import StudioPlayer from './player/StudioPlayer';
+import StudioAutoVideoModal from './exporter/StudioAutoVideoModal';
 import { DEFAULT_STUDIO_QUESTIONS } from './player/questions';
 import PresentationOverlay from '@/components/assessment/PresentationOverlay';
 import type { StudioTest } from './player/types';
@@ -24,7 +25,7 @@ import {
     type StudioRecordingQuality,
 } from '@/lib/studio';
 import { toBn } from '@/lib/wb-board';
-import { Search, Layers, Radio, Video, Mic, Palette, FolderOpen } from 'lucide-react';
+import { Search, Layers, Radio, Video, Mic, Palette, FolderOpen, Film } from 'lucide-react';
 
 export default function StudioClient({ assessments }: { assessments: any[] }) {
     const [currentTab, setCurrentTab] = useState<StudioNavTab>('dashboard');
@@ -36,6 +37,11 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
     // Player modal states
     const [active, setActive] = useState<{ test: StudioTest; questions: any[] } | null>(null);
     const [overlayActive, setOverlayActive] = useState<any | null>(null);
+    const [exportTarget, setExportTarget] = useState<{
+        test: StudioTest;
+        rawTest: any;
+        questions: any[];
+    } | null>(null);
     const [isLoadingPlayer, setIsLoadingPlayer] = useState(false);
 
     // Filter tests
@@ -71,53 +77,47 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
         difficulty: test.difficulty ?? test.level ?? undefined,
     });
 
-    // Launch into full Studio Pro Quiz Player (16:9 Landscape / 9:16 Vertical)
-    const handlePresent = async (test: any) => {
-        const studioTest = toStudioTest(test || {});
+    const resolveTestQuestions = async (test: any): Promise<any[]> => {
         if (test?.questions && test.questions.length > 0) {
-            setActive({ test: studioTest, questions: test.questions });
-            return;
+            return test.questions;
         }
         if (test?.questionIds && test.questionIds.length > 0) {
             setIsLoadingPlayer(true);
             try {
                 const { getQuestionsByIds } = await import('@/lib/firebase/question-bank');
                 const questions = await getQuestionsByIds(test.questionIds);
-                setActive({
-                    test: studioTest,
-                    questions: questions && questions.length > 0 ? questions : DEFAULT_STUDIO_QUESTIONS,
-                });
-                return;
+                if (questions && questions.length > 0) return questions;
             } catch (e) {
                 console.error('Failed to load questions', e);
             } finally {
                 setIsLoadingPlayer(false);
             }
         }
-        // Fallback: Always open player immediately with default WBCS/WPSC questions
-        setActive({ test: studioTest, questions: DEFAULT_STUDIO_QUESTIONS });
+        return DEFAULT_STUDIO_QUESTIONS;
+    };
+
+    // Launch into full Studio Pro Quiz Player (16:9 Landscape / 9:16 Vertical)
+    const handlePresent = async (test: any) => {
+        const studioTest = toStudioTest(test || {});
+        const questions = await resolveTestQuestions(test);
+        setActive({ test: studioTest, questions });
     };
 
     // Launch into full PresentationOverlay (Whiteboard, Math, Live Draw, Confetti, TTS)
     const handleLaunchOverlay = async (test: any) => {
-        if (test?.questions && test.questions.length > 0) {
-            setOverlayActive(test);
-            return;
-        }
-        if (test?.questionIds && test.questionIds.length > 0) {
-            setIsLoadingPlayer(true);
-            try {
-                const { getQuestionsByIds } = await import('@/lib/firebase/question-bank');
-                const questions = await getQuestionsByIds(test.questionIds);
-                setOverlayActive({ ...test, questions: questions && questions.length > 0 ? questions : DEFAULT_STUDIO_QUESTIONS });
-                return;
-            } catch (e) {
-                console.error('Failed to load questions for overlay', e);
-            } finally {
-                setIsLoadingPlayer(false);
-            }
-        }
-        setOverlayActive({ ...(test || {}), questions: DEFAULT_STUDIO_QUESTIONS });
+        const questions = await resolveTestQuestions(test);
+        setOverlayActive({ ...(test || {}), questions });
+    };
+
+    // Launch client-side Auto MP4 Video Generator (zero localhost, zero screen recording)
+    const handleAutoVideo = async (test: any) => {
+        const studioTest = toStudioTest(test || {});
+        const questions = await resolveTestQuestions(test);
+        setExportTarget({
+            test: studioTest,
+            rawTest: test || {},
+            questions,
+        });
     };
 
     return (
@@ -149,9 +149,17 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                                 📝 সকল মক টেস্ট ও কুইজ প্রশ্নব্যাংক
                             </h2>
                             <p className="text-xs md:text-sm text-slate-400 mt-1">
-                                ফুল প্রেজেন্টেশন মোড (ড্রয়িং ও হোয়াইটবোর্ড সহ) অথবা স্টুডিও প্লেয়ারে চালু করুন
+                                ফুল প্রেজেন্টেশন মোড, স্টুডিও প্লেয়ার বা স্ক্রিন রেকর্ডিং ছাড়াই সরাসরি অটো MP4 ভিডিও বানান
                             </p>
                         </div>
+                        <button
+                            onClick={() => handleAutoVideo(filteredTests[0] || assessments[0] || {})}
+                            disabled={isLoadingPlayer}
+                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-2.5 text-xs md:text-sm font-black text-slate-950 shadow-lg hover:brightness-105 transition-all disabled:opacity-60"
+                        >
+                            <Film className="h-4 w-4" />
+                            অটো MP4 জেনারেটর
+                        </button>
                     </div>
 
                     {/* Search & Filter pills */}
@@ -187,6 +195,7 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                         loading={isLoadingPlayer}
                         onPresent={handlePresent}
                         onLaunchOverlay={handleLaunchOverlay}
+                        onAutoVideo={handleAutoVideo}
                     />
                 </div>
             )}
@@ -297,6 +306,15 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                         />
                     </div>
                 </div>
+            )}
+
+            {/* Auto MP4 Video Generator Modal */}
+            {exportTarget && (
+                <StudioAutoVideoModal
+                    test={exportTarget.rawTest}
+                    questions={exportTarget.questions}
+                    onClose={() => setExportTarget(null)}
+                />
             )}
 
             {/* Studio Pro Player Modal */}
