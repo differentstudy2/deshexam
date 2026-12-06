@@ -434,124 +434,122 @@ export default function DeshExamQuizLandscapePlayer({
                     </div>
                 </div>
 
-                {/* 2. CENTER PANEL (Paper Canvas - flex-1 full stretch) */}
-                <div
-                    style={{ background: C.paper }}
-                    className="flex-1 rounded-3xl p-4 xl:p-6 shadow-2xl flex flex-col justify-between overflow-hidden relative text-slate-900 border border-white/20"
-                >
+                {/* 2. CENTER PANEL (Premium Dark Royal-Navy Broadcast Stage) */}
+                <div className="flex-1 rounded-xl p-4 xl:p-6 shadow-2xl flex flex-col justify-between gap-4 overflow-y-auto relative text-white border border-amber-400/20 bg-gradient-to-b from-[#0b1730] via-[#081226] to-[#050b18]">
                     {/* Top Row: Question Badge + 3 Pills */}
                     <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-                        {/* Question Badge (Navy polygon) */}
-                        <div
-                            style={{
-                                background: 'linear-gradient(90deg,#0a2a78,#1546b8)',
-                                clipPath: 'polygon(0 0, 88% 0, 100% 100%, 0 100%)',
-                            }}
-                            className="h-11 px-5 rounded-l-xl flex items-center gap-2 text-white font-black text-base md:text-lg shadow-md"
-                        >
-                            <span>☰</span>
+                        <div className="inline-flex items-center gap-2.5 h-10 px-4 rounded-lg bg-gradient-to-r from-[#0d2763] to-[#173f9e] border border-blue-400/35 text-white font-bold text-sm md:text-base shadow-md">
+                            <span className="flex h-6 w-6 items-center justify-center rounded bg-amber-400 text-slate-950 text-xs font-bold">
+                                ☰
+                            </span>
                             <span>
-                                প্রশ্ন <span style={{ color: C.gold }}>{toBn(index + 1)} / {toBn(total)}</span>
+                                প্রশ্ন <span className="text-amber-300">{toBn(index + 1)} / {toBn(total)}</span>
                             </span>
                         </div>
 
-                        {/* 3 Pills */}
                         <div className="flex items-center gap-2">
-                            <span className="px-3.5 py-1 rounded-full text-xs font-black text-white bg-gradient-to-r from-emerald-600 to-green-700 shadow">
+                            <span className="px-3 py-1 rounded-full text-xs font-bold text-emerald-100 bg-emerald-600/90 border border-emerald-400/40 shadow-sm">
                                 {marksText}
                             </span>
-                            <span className="px-3.5 py-1 rounded-full text-xs font-black text-white bg-gradient-to-r from-rose-600 to-red-700 shadow">
+                            <span className="px-3 py-1 rounded-full text-xs font-bold text-rose-100 bg-rose-600/85 border border-rose-400/40 shadow-sm">
                                 {negativeText}
                             </span>
-                            <span className="px-3.5 py-1 rounded-full text-xs font-black text-white bg-gradient-to-r from-slate-600 to-slate-700 shadow">
+                            <span className="px-3 py-1 rounded-full text-xs font-bold text-slate-200 bg-slate-700/85 border border-white/15 shadow-sm">
                                 {levelText}
                             </span>
                         </div>
                     </div>
 
-                    {/* Question Card with Ashoka Chakra */}
-                    <div className="my-2.5 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-emerald-50 border border-slate-200/80 p-4 xl:p-6 shadow-md flex items-center gap-4 relative overflow-hidden shrink-0">
-                        <div className="hidden sm:flex shrink-0">
-                            <AshokaChakra size={74} />
-                        </div>
-                        <h2 className="flex-1 text-center font-bold text-lg md:text-2xl lg:text-3xl text-slate-900 leading-snug">
-                            {questionText}
-                        </h2>
-                    </div>
-
-                    {/* 2x2 Options Grid (flex-1 stretch) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-2 flex-1 items-stretch">
-                        {options.map((opt, i) => {
-                            const isSelected = selected === opt.key || activeAnswer?.key === opt.key;
-                            const isCorrect = i === correctIndex && isAnswered;
-                            const isWrongSelection = isSelected && !isCorrectOption(question, opt.key) && isAnswered;
-                            const dim = isAnswered && !isCorrect && !isSelected;
-
-                            let bgClass = 'bg-white hover:bg-slate-50 border-slate-200';
-                            if (isCorrect) {
-                                bgClass = 'bg-emerald-50 border-emerald-500 shadow-emerald-500/20 shadow-lg';
-                            } else if (isWrongSelection) {
-                                bgClass = 'bg-rose-50 border-rose-500 shadow-rose-500/20 shadow-lg';
-                            }
-
-                            return (
-                                <div
-                                    key={opt.key}
-                                    onClick={() => handleSelectOption(opt.key)}
-                                    className={`rounded-2xl border-2 p-3 sm:p-4 flex items-center justify-between gap-3 cursor-pointer transition-all ${bgClass} ${
-                                        dim ? 'opacity-50' : 'opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div
-                                            className={`h-11 w-11 rounded-full flex items-center justify-center font-black text-lg shrink-0 text-white shadow ${
-                                                isCorrect
-                                                    ? 'bg-emerald-600'
-                                                    : isWrongSelection
-                                                    ? 'bg-rose-600'
-                                                    : 'bg-[#0a1f4d]'
-                                            }`}
-                                        >
-                                            {LETTERS[i]}
-                                        </div>
-                                        <span className="font-bold text-base md:text-lg text-slate-900 leading-snug break-words">
-                                            {opt.text}
-                                        </span>
-                                    </div>
-
-                                    {isCorrect && (
-                                        <div className="h-9 w-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow animate-bounce">
-                                            <Check className="h-5 w-5 stroke-[3]" />
-                                        </div>
-                                    )}
+                    {/* Center Quiz Block (vertically balanced — no oversized stretched cards) */}
+                    <div className="flex-1 flex flex-col justify-center gap-4 min-h-0">
+                        {/* Premium Question Card */}
+                        <div className="rounded-xl bg-[#0f1d38] border border-white/15 border-t-4 border-t-amber-400 p-5 xl:p-6 shadow-xl relative overflow-hidden">
+                            <div className="flex items-center gap-4">
+                                <div className="hidden sm:flex shrink-0 opacity-90">
+                                    <AshokaChakra size={54} />
                                 </div>
-                            );
-                        })}
+                                <h2 className="flex-1 text-left font-bold text-lg md:text-2xl lg:text-[26px] text-white leading-relaxed">
+                                    {questionText}
+                                </h2>
+                            </div>
+                        </div>
+
+                        {/* Compact 2x2 Options Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {options.map((opt, i) => {
+                                const isSelected = selected === opt.key || activeAnswer?.key === opt.key;
+                                const isCorrect = i === correctIndex && isAnswered;
+                                const isWrongSelection = isSelected && !isCorrectOption(question, opt.key) && isAnswered;
+                                const dim = isAnswered && !isCorrect && !isSelected;
+
+                                const badgePalette = [
+                                    'bg-[#4285F4]',
+                                    'bg-[#34A853]',
+                                    'bg-[#F9AB00]',
+                                    'bg-[#EA4335]',
+                                ];
+
+                                let bgClass =
+                                    'bg-[#111f3b] hover:bg-[#16284d] border-white/15 hover:border-amber-400/50';
+                                if (isCorrect) {
+                                    bgClass =
+                                        'bg-emerald-950/90 border-emerald-400 shadow-lg shadow-emerald-500/20';
+                                } else if (isWrongSelection) {
+                                    bgClass =
+                                        'bg-rose-950/90 border-rose-400 shadow-lg shadow-rose-500/20';
+                                }
+
+                                return (
+                                    <button
+                                        type="button"
+                                        key={opt.key}
+                                        onClick={() => handleSelectOption(opt.key)}
+                                        className={`w-full text-left rounded-xl border px-4 py-3 min-h-[64px] flex items-center justify-between gap-3 cursor-pointer transition-all ${bgClass} ${
+                                            dim ? 'opacity-45' : 'opacity-100'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div
+                                                className={`h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 text-white shadow ${
+                                                    isCorrect
+                                                        ? 'bg-emerald-500'
+                                                        : isWrongSelection
+                                                        ? 'bg-rose-500'
+                                                        : badgePalette[i % badgePalette.length]
+                                                }`}
+                                            >
+                                                {LETTERS[i]}
+                                            </div>
+                                            <span className="font-bold text-sm md:text-base text-slate-100 leading-snug break-words">
+                                                {opt.text}
+                                            </span>
+                                        </div>
+
+                                        {isCorrect && (
+                                            <div className="h-7 w-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow">
+                                                <Check className="h-4 w-4 stroke-[3]" />
+                                            </div>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    {/* Explanation Box */}
-                    <div className="rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 to-amber-100/70 p-3.5 shadow-md flex items-center justify-between gap-4 shrink-0 relative overflow-hidden">
-                        <div className="flex-1 min-w-0">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs uppercase mb-1 shadow-sm">
-                                💡 ব্যাখ্যা
-                            </span>
-                            {isAnswered ? (
-                                <p className="text-xs md:text-sm font-semibold text-slate-800 line-clamp-3 leading-relaxed mt-0.5">
-                                    {explanationText}
-                                </p>
-                            ) : (
-                                <p className="text-xs md:text-sm font-medium text-slate-500 italic mt-0.5">
-                                    যেকোনো একটি অপশন নির্বাচন করুন — সঠিক উত্তর ও বিস্তারিত ব্যাখ্যা এখানে দেখাবে।
-                                </p>
-                            )}
-                        </div>
-
-                        {/* 3D Constitution Book Graphic */}
-                        <div className="hidden md:flex flex-col items-center justify-center h-20 w-16 rounded-md bg-gradient-to-br from-[#3b2a1a] to-[#1b120a] border-2 border-[#a37a00] text-amber-300 font-serif font-bold text-[8px] text-center p-1 shadow-xl shrink-0 -rotate-6">
-                            <span>CONSTITUTION</span>
-                            <span className="text-[6px] text-slate-300">of</span>
-                            <span>INDIA</span>
-                        </div>
+                    {/* Sleek Dark Explanation Strip */}
+                    <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 flex items-start gap-3 shrink-0">
+                        <span className="inline-flex shrink-0 items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-bold text-xs">
+                            💡 ব্যাখ্যা
+                        </span>
+                        {isAnswered ? (
+                            <p className="text-xs md:text-sm font-medium text-amber-50/95 line-clamp-3 leading-relaxed">
+                                {explanationText}
+                            </p>
+                        ) : (
+                            <p className="text-xs md:text-sm text-slate-400 italic">
+                                যেকোনো একটি অপশন নির্বাচন করুন — সঠিক উত্তর ও বিস্তারিত ব্যাখ্যা এখানে দেখাবে।
+                            </p>
+                        )}
                     </div>
                 </div>
 
