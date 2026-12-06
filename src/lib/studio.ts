@@ -102,13 +102,30 @@ const BN_TITLES: Record<string, string> = {
   "Pata Bahar": "পাতাবাহার",
 };
 
-/** Resolve a test's class number (5–12) from its taxonomy classId. */
+/** Resolve a test's class number (5–12) from its taxonomy fields.
+ *  Handles the formats used across the site: "class-10-wb", "Class 10",
+ *  taxonomy node titles, and Bengali "ক্লাস ১০" in titles. */
 export function getStudioClassNumber(t: any): number | null {
-  const title = getStudioTaxonomyTitle(t?.classId) || t?.classId || "";
-  const m = String(title).match(/(\d{1,2})/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return n >= 5 && n <= 12 ? n : null;
+  const bnToEn = (s: string) =>
+    s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+  const candidates = [
+    getStudioTaxonomyTitle(t?.classId) || "",
+    String(t?.classId || ""),
+    String(t?.subjectId || ""),
+    String(t?.title || ""),
+  ];
+  for (const raw of candidates) {
+    const s = bnToEn(raw);
+    const m =
+      s.match(/class[-_ ]?(\d{1,2})/i) ||
+      s.match(/ক্লাস\s*(\d{1,2})/) ||
+      s.match(/^(\d{1,2})$/);
+    if (m) {
+      const n = Number(m[1]);
+      if (n >= 5 && n <= 12) return n;
+    }
+  }
+  return null;
 }
 
 /** Real per-class test counts from the assessments passed in. */
