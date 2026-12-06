@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X, ChevronLeft, ChevronRight, Play, Pause, Settings, Pen, Focus, MousePointer2, Maximize, Minimize, LayoutGrid, Sun, Moon, Square, Presentation, Music, Keyboard, Printer, Globe, ImageDown, FileDown, Video, Sliders, Camera, Film } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Play, Pause, Settings, Pen, Focus, MousePointer2, Maximize, Minimize, LayoutGrid, Sun, Moon, Square, Presentation, Music, Keyboard, Printer, Globe, ImageDown, FileDown, Video, Sliders, Camera, Film, Zap } from "lucide-react";
 import { toBanglaNumber } from "../data/localeMaps";
 import { getStudioChromeTheme } from "../data/studioChromeThemes";
 
@@ -63,6 +63,8 @@ export function FooterControlBar({
   uiLang,
   user,
   onOpenAutoMp4,
+  isLowLagMode,
+  setIsLowLagMode,
 }: any) {
   const theme = getStudioChromeTheme(chromeTheme);
   return (
@@ -255,6 +257,22 @@ export function FooterControlBar({
                     ) : (
                       <Pause className="w-5 h-5 md:w-6 md:h-6 fill-current" />
                     )}
+                  </button>
+                )}
+
+                {/* Smooth Low-Lag Performance Mode Toggle */}
+                {typeof setIsLowLagMode === "function" && (
+                  <button
+                    onClick={() => setIsLowLagMode(!isLowLagMode)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border transition-all shrink-0 ${
+                      isLowLagMode
+                        ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                        : "border-white/15 bg-white/5 text-white/75 hover:bg-white/15 hover:text-white"
+                    }`}
+                    title="স্মুথ রেকর্ডিং মোড (ল্যাগ কমাতে blur ও ভারী ইফেক্ট বন্ধ রাখে)"
+                  >
+                    <Zap className="w-3.5 h-3.5 text-emerald-300" />
+                    <span className="hidden md:inline">স্মুথ</span>
                   </button>
                 )}
 

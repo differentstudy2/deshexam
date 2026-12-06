@@ -190,6 +190,7 @@ export default function PresentationOverlay({
 
   const [isOpen, setIsOpen] = useState(autoStart === true);
   const [showAutoMp4Modal, setShowAutoMp4Modal] = useState(false);
+  const [isLowLagMode, setIsLowLagMode] = useState(true);
 
   useEffect(() => {
     if (autoStart) {
@@ -1669,6 +1670,8 @@ export default function PresentationOverlay({
 
   if (typeof window === "undefined") return null;
 
+  const effectiveLowLag = isLowLagMode || isRecording;
+
   return createPortal(
     <>
       <div
@@ -1676,22 +1679,22 @@ export default function PresentationOverlay({
           fontFamily,
           backgroundColor: bgTheme === "solid" ? customBgColor : undefined,
         }}
-        className={`print:hidden fixed inset-0 w-screen h-screen z-[99999] flex flex-col select-none font-sans overflow-hidden transition-colors duration-500 ${getBgThemeClasses()} ${isDarkMode ? "dark" : ""}`}
+        className={`print:hidden fixed inset-0 w-screen h-screen z-[99999] flex flex-col select-none font-sans overflow-hidden transition-colors duration-300 ${getBgThemeClasses()} ${isDarkMode ? "dark" : ""} ${effectiveLowLag ? "presentation-low-lag" : ""}`}
       >
         {/* Unified Full-Screen Background Pattern Overlay */}
         {bgTheme !== "video" && (
           <div
-            className={`absolute inset-0 z-0 pointer-events-none transition-all duration-300 ${getBgThemeOverlayClasses()}`}
+            className={`absolute inset-0 z-0 pointer-events-none ${getBgThemeOverlayClasses()}`}
             style={{
               opacity: bgOpacity / 100,
-              filter: bgBlur > 0 ? `blur(${bgBlur}px)` : undefined,
-              transform: bgBlur > 0 ? "scale(1.06)" : undefined,
+              filter: !effectiveLowLag && bgBlur > 0 ? `blur(${bgBlur}px)` : undefined,
+              transform: !effectiveLowLag && bgBlur > 0 ? "scale(1.06)" : undefined,
             }}
           />
         )}
 
-        {/* Unified Full-Screen Video Background */}
-        {bgTheme === "video" && (
+        {/* Unified Full-Screen Video Background (paused in Low-Lag mode to keep 60fps smooth) */}
+        {bgTheme === "video" && !effectiveLowLag && (
           <>
             <video
               key={selectedVideo}
@@ -1718,6 +1721,14 @@ export default function PresentationOverlay({
           </>
         )}
         <style>{`
+                    .presentation-low-lag * {
+                        backdrop-filter: none !important;
+                        -webkit-backdrop-filter: none !important;
+                    }
+                    .presentation-low-lag .shadow-2xl,
+                    .presentation-low-lag .shadow-xl {
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+                    }
                     ::highlight(tts-word-highlight) {
                         ${ttsWordHighlightStyle === "bg" ? `background-color: ${ttsWordHighlightColor}88; color: inherit; border-radius: ${ttsWordHighlightRadius}px; text-shadow: 0 0 8px ${ttsWordHighlightColor}66;` : ""}
                         ${ttsWordHighlightStyle === "underline" ? `color: inherit; text-decoration-line: underline; text-decoration-color: ${ttsWordHighlightColor}; text-decoration-thickness: 3px;` : ""}
@@ -2261,6 +2272,8 @@ export default function PresentationOverlay({
             uiLang={uiLang}
             user={user}
             onOpenAutoMp4={() => setShowAutoMp4Modal(true)}
+            isLowLagMode={isLowLagMode}
+            setIsLowLagMode={setIsLowLagMode}
           />
         </div>
 

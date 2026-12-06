@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from "@/components/ui/sheet";
-import { Menu, LogOut, LayoutDashboard, User as UserIcon, ShieldCheck, Gem, Trophy, Sparkles, BookOpen, ShoppingCart, PlusCircle, LogIn, UserPlus, LayoutGrid, Library, FileText, Settings, BookUser, ClipboardList, Send, Ticket, DollarSign, Users, Book, ToyBrick, Award, Activity, Zap, FilePlus, Printer, MessageSquare, Bell, Heart, Bookmark, Gift, Share2, Briefcase, Package, HelpCircle, ChevronRight, ChevronDown, BarChart2, Compass, Upload, Search, GraduationCap, School, Play, Headphones, Trash2 } from "lucide-react";
+import { Menu, LogOut, LayoutDashboard, User as UserIcon, ShieldCheck, Gem, Trophy, Sparkles, BookOpen, ShoppingCart, PlusCircle, LogIn, UserPlus, LayoutGrid, Library, FileText, Settings, BookUser, ClipboardList, Send, Ticket, DollarSign, Users, Book, ToyBrick, Award, Activity, Zap, FilePlus, Printer, MessageSquare, Bell, Heart, Bookmark, Gift, Share2, Briefcase, Package, HelpCircle, ChevronRight, ChevronDown, BarChart2, Compass, Upload, Search, GraduationCap, School, Play, Headphones, Trash2, Film, Radio } from "lucide-react";
 import { DeshExamLogo } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -149,6 +149,18 @@ const adminNavGroups = [
     title: "Dashboard",
     items: [
       { href: '/admin', label: 'Overview', icon: <LayoutGrid className="h-4 w-4" /> },
+    ]
+  },
+  {
+    title: "Studio & Tools",
+    items: [
+      { href: '/tools', label: 'All Tools Hub', icon: <LayoutGrid className="h-4 w-4" /> },
+      { href: '/studio', label: 'Creator Studio', icon: <Film className="h-4 w-4" /> },
+      { href: '/tools/youtube-live', label: 'YouTube Live (MP4)', icon: <Radio className="h-4 w-4" /> },
+      { href: '/presentation', label: 'Presentation Mode', icon: <Sparkles className="h-4 w-4" /> },
+      { href: '/screen-recorder', label: 'Screen Recorder', icon: <Play className="h-4 w-4" /> },
+      { href: '/tools/image-to-text', label: 'Offline OCR', icon: <FileText className="h-4 w-4" /> },
+      { href: '/tools/text-extractor', label: 'Text Extractor', icon: <FileText className="h-4 w-4" /> },
     ]
   },
   {

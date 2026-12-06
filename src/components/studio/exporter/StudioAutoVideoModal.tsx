@@ -281,7 +281,7 @@ export default function StudioAutoVideoModal({
       if (micRecorderRef.current && micRecorderRef.current.state !== "inactive") {
         micRecorderRef.current.stop();
       }
-    } catch {}
+    } catch { }
   };
 
   const handleStartExport = async () => {
@@ -378,7 +378,7 @@ export default function StudioAutoVideoModal({
           {/* Left Column: Live Canvas Preview OR Finished Video Player */}
           <div className="lg:col-span-6 flex flex-col items-center justify-between border-b lg:border-b-0 lg:border-r border-white/10 bg-[#030712] p-4 md:p-5 gap-4 min-h-0">
             <div className="w-full flex items-center justify-between text-xs text-slate-400">
-              <span className="font-bold text-amber-300 uppercase tracking-wider">
+              <span className="font-bold text-amber-300">
                 {exportResult
                   ? "🎉 এক্সপোর্ট রেডি প্রিভিউ"
                   : isExporting
@@ -400,11 +400,10 @@ export default function StudioAutoVideoModal({
                     <button
                       key={ph}
                       onClick={() => setPreviewPhase(ph)}
-                      className={`rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
-                        previewPhase === ph
+                      className={`rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${previewPhase === ph
                           ? "bg-amber-400 text-slate-950"
                           : "text-slate-300 hover:text-white"
-                      }`}
+                        }`}
                     >
                       {lbl}
                     </button>
@@ -422,20 +421,18 @@ export default function StudioAutoVideoModal({
                   controls
                   autoPlay
                   playsInline
-                  className={`rounded-2xl border border-amber-400/30 shadow-2xl bg-black ${
-                    config.aspect === "9:16"
+                  className={`rounded-2xl border border-amber-400/30 shadow-2xl bg-black ${config.aspect === "9:16"
                       ? "max-h-[420px] w-auto aspect-[9/16]"
                       : "w-full max-h-[380px] aspect-video"
-                  }`}
+                    }`}
                 />
               ) : (
                 <canvas
                   ref={previewCanvasRef}
-                  className={`rounded-2xl border border-white/15 shadow-2xl bg-[#050a18] ${
-                    config.aspect === "9:16"
+                  className={`rounded-2xl border border-white/15 shadow-2xl bg-[#050a18] ${config.aspect === "9:16"
                       ? "max-h-[420px] w-auto aspect-[9/16]"
                       : "w-full max-h-[380px] aspect-video"
-                  }`}
+                    }`}
                 />
               )}
             </div>
@@ -512,7 +509,7 @@ export default function StudioAutoVideoModal({
             <div className="space-y-4">
               {/* 1. Video Size, Aspect, Theme */}
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                <h3 className="text-xs font-bold text-amber-300">
                   ১. ভিডিও সাইজ ও থিম
                 </h3>
 
@@ -530,11 +527,10 @@ export default function StudioAutoVideoModal({
                           key={val}
                           disabled={isExporting}
                           onClick={() => setConfig((p) => ({ ...p, aspect: val }))}
-                          className={`rounded-xl px-2.5 py-2 text-xs font-bold border transition-all ${
-                            config.aspect === val
+                          className={`rounded-xl px-2.5 py-2 text-xs font-bold border transition-all ${config.aspect === val
                               ? "border-amber-400 bg-amber-400/15 text-amber-300"
                               : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
-                          }`}
+                            }`}
                         >
                           {lbl}
                         </button>
@@ -606,7 +602,7 @@ export default function StudioAutoVideoModal({
               {/* 2. Questions Count & Slide Timings */}
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
                     <Clock className="h-3.5 w-3.5" /> ২. প্রশ্ন সংখ্যা ও স্লাইড টাইমিং
                   </h3>
                   <span className="text-xs font-bold text-slate-300">
@@ -634,11 +630,10 @@ export default function StudioAutoVideoModal({
                           key={preset}
                           disabled={isExporting}
                           onClick={() => setConfig((p) => ({ ...p, maxQuestions: preset }))}
-                          className={`rounded-lg px-2 py-1 text-[11px] font-bold border ${
-                            activeCount === preset
+                          className={`rounded-lg px-2 py-1 text-[11px] font-bold border ${activeCount === preset
                               ? "border-amber-400 bg-amber-400/20 text-amber-300"
                               : "border-white/10 bg-white/5 text-slate-300"
-                          }`}
+                            }`}
                         >
                           {preset === totalAvailable ? "সব" : preset}
                         </button>
@@ -744,7 +739,7 @@ export default function StudioAutoVideoModal({
 
               {/* 3. Audio & Voiceover */}
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
-                <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                <h3 className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
                   <Volume2 className="h-3.5 w-3.5" /> ৩. অডিও, মিউজিক ও ভয়েসওভার
                 </h3>
 
@@ -760,11 +755,10 @@ export default function StudioAutoVideoModal({
                       key={mode}
                       disabled={isExporting}
                       onClick={() => setConfig((p) => ({ ...p, audioMode: mode }))}
-                      className={`rounded-xl px-2 py-2 text-[11px] md:text-xs font-bold border transition-all ${
-                        config.audioMode === mode
+                      className={`rounded-xl px-2 py-2 text-[11px] md:text-xs font-bold border transition-all ${config.audioMode === mode
                           ? "border-amber-400 bg-amber-400/15 text-amber-300"
                           : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
-                      }`}
+                        }`}
                     >
                       {lbl}
                     </button>

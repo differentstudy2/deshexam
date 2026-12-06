@@ -11,6 +11,9 @@ import {
     Film,
     ArrowLeft,
     X,
+    Radio,
+    FileText,
+    Video,
 } from 'lucide-react';
 
 export type StudioNavTab =
@@ -137,7 +140,7 @@ export default function StudioLayout({
                                 <button
                                     key={item.id}
                                     onClick={() => onSelectTab(item.id)}
-                                    className={`flex items-center gap-3.5 px-4 py-3 rounded-lg text-xs md:text-sm font-black transition-all ${
+                                    className={`flex items-center gap-3.5 px-4 py-3 rounded-lg text-xs md:text-sm font-bold tracking-normal transition-all ${
                                         isActive
                                             ? 'bg-amber-400 text-slate-950 shadow-xl shadow-amber-500/20 scale-[1.01]'
                                             : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
@@ -154,6 +157,34 @@ export default function StudioLayout({
                             );
                         })}
                     </nav>
+
+                    {/* Direct Standalone Tools Shortcuts */}
+                    <div className="rounded-xl border border-white/10 bg-[#070e1f] p-3 shadow-xl flex flex-col gap-1.5">
+                        <span className="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                            টুলস
+                        </span>
+                        <Link
+                            href="/tools/youtube-live"
+                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-bold text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition-colors"
+                        >
+                            <Radio className="h-4 w-4 text-rose-400" />
+                            <span>YouTube Live টুল</span>
+                        </Link>
+                        <Link
+                            href="/screen-recorder"
+                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-white/[0.06] hover:text-white transition-colors"
+                        >
+                            <Video className="h-4 w-4 text-purple-400" />
+                            <span>Screen Recorder</span>
+                        </Link>
+                        <Link
+                            href="/tools/text-extractor"
+                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-white/[0.06] hover:text-white transition-colors"
+                        >
+                            <FileText className="h-4 w-4 text-slate-400" />
+                            <span>Text Extractor</span>
+                        </Link>
+                    </div>
                 </aside>
 
                 {/* Center Main Stage Content */}
