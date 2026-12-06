@@ -17,7 +17,6 @@ import {
     Trophy,
     Calendar,
     Clock,
-    Users,
     Radio,
     BookOpen,
     HelpCircle,
@@ -25,6 +24,7 @@ import {
     MessageSquare,
     Sparkles
 } from 'lucide-react';
+import { toBn } from '@/lib/wb-board';
 
 interface ChatMessage {
     id: string;
@@ -35,29 +35,23 @@ interface ChatMessage {
     time?: string;
 }
 
-const INITIAL_MESSAGES: ChatMessage[] = [
-    { id: '1', sender: 'Riya Mondal', initial: 'R', avatarBg: 'bg-blue-600', text: 'দারুণ ক্লাস স্যার! 🙏' },
-    { id: '2', sender: 'Rahul Das', initial: 'R', avatarBg: 'bg-amber-600', text: 'স্যার, এই টপিকটা আরেকবার বলবেন?' },
-    { id: '3', sender: 'Debashis Paul', initial: 'D', avatarBg: 'bg-rose-600', text: 'খুব ভালো লাগছে ❤️' },
-    { id: '4', sender: 'Mousumi Dutta', initial: 'M', avatarBg: 'bg-emerald-600', text: 'স্যার, নোটস কি পরে পাব?' },
-    { id: '5', sender: 'Akash Roy', initial: 'A', avatarBg: 'bg-purple-600', text: 'অসাধারণ স্যার 👍' },
-    { id: '6', sender: 'Subhajit Sen', initial: 'S', avatarBg: 'bg-indigo-600', text: 'মুঘল প্রশাসনের এই চার্টটা দারুণ।' },
-    { id: '7', sender: 'Priyanka Dey', initial: 'P', avatarBg: 'bg-pink-600', text: 'নোটস ডাউনলোড অপশন পেয়েছি, ধন্যবাদ।' },
-];
+const INITIAL_MESSAGES: ChatMessage[] = [];
 
 interface StudioLiveClassViewProps {
     onOpenQuiz?: () => void;
     onOpenMockTest?: () => void;
+    onOpenNotes?: () => void;
 }
 
 export default function StudioLiveClassView({
     onOpenQuiz,
     onOpenMockTest,
+    onOpenNotes,
 }: StudioLiveClassViewProps) {
     const [isPlaying, setIsPlaying] = useState(true);
     const [isMuted, setIsMuted] = useState(false);
     const [volume, setVolume] = useState(80);
-    const [elapsedTime, setElapsedTime] = useState(2537); // ~ 42 mins 17 secs
+    const [elapsedTime, setElapsedTime] = useState(0); // session timer starts when the stage opens
     const [activeBottomTab, setActiveBottomTab] = useState<'notes' | 'pdf' | 'quiz' | 'mock' | 'questions'>('notes');
 
     // Live chat state
@@ -114,7 +108,7 @@ export default function StudioLiveClassView({
                         <div
                             className="absolute inset-0 bg-cover bg-center transition-transform duration-700"
                             style={{
-                                backgroundImage: `linear-gradient(to bottom, rgba(5, 10, 24, 0.25), rgba(5, 10, 24, 0.75)), url('https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1920&q=80')`,
+                                backgroundImage: `linear-gradient(to bottom, rgba(5, 10, 24, 0.25), rgba(5, 10, 24, 0.75)), url('/studio/presenter.jpg')`,
                             }}
                         >
                             {/* Smartboard Overlay inside video */}
@@ -127,43 +121,38 @@ export default function StudioLiveClassView({
                                         <div className="flex items-start gap-2">
                                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white text-xs">✔</span>
                                             <div>
-                                                <p className="font-extrabold text-blue-950">পশ্চিমবঙ্গের ইতিহাস:</p>
-                                                <p className="text-slate-600 text-xs font-semibold">মুঘল যুগ ও প্রাদেশিক শাসন</p>
+                                                <p className="font-extrabold text-blue-950">বাংলা:</p>
+                                                <p className="text-slate-600 text-xs font-semibold">সাহিত্য ও ব্যাকরণ অনুশীলন</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
                                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white text-xs">✔</span>
                                             <div>
-                                                <p className="font-extrabold text-blue-950">ভারতের সংবিধান:</p>
-                                                <p className="text-slate-600 text-xs font-semibold">মৌলিক অধিকার ও অনুচ্ছেদ</p>
+                                                <p className="font-extrabold text-blue-950">গণিত:</p>
+                                                <p className="text-slate-600 text-xs font-semibold">অধ্যায়ভিত্তিক অঙ্ক অনুশীলন</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
                                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white text-xs">✔</span>
                                             <div>
-                                                <p className="font-extrabold text-blue-950">ভারতের ভূগোল:</p>
-                                                <p className="text-slate-600 text-xs font-semibold">নদী ও পর্বতপ্রণালী</p>
+                                                <p className="font-extrabold text-blue-950">জীবনবিজ্ঞান:</p>
+                                                <p className="text-slate-600 text-xs font-semibold">অধ্যায়ভিত্তিক প্রশ্ন অনুশীলন</p>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div className="text-[10px] text-slate-500 font-bold border-t border-slate-200 pt-2 flex items-center justify-between">
                                     <span>DeshExam Live Smartboard</span>
-                                    <span className="text-blue-700">WBCS / WPSC Special</span>
+                                    <span className="text-blue-700">পশ্চিমবঙ্গ বোর্ড · ক্লাস ৫–১২</span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Top Badges (Red LIVE + 12.5K Viewers) */}
+                        {/* Top Badges — studio stage preview, not a live broadcast */}
                         <div className="relative z-10 flex items-center justify-between p-4">
                             <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-xs font-black text-white shadow-lg animate-pulse">
-                                    <span className="h-2 w-2 rounded-full bg-white"></span>
-                                    LIVE
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-xs font-bold text-slate-200 border border-white/10">
-                                    <Users className="h-3.5 w-3.5 text-blue-400" />
-                                    12.5K দর্শক
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 shadow-lg">
+                                    স্টুডিও প্রিভিউ
                                 </span>
                             </div>
                             <div className="rounded-xl bg-black/50 backdrop-blur-md px-3 py-1 border border-white/10 text-xs font-black text-amber-400">
@@ -192,9 +181,9 @@ export default function StudioLiveClassView({
                                     >
                                         {isMuted ? <VolumeX className="h-4 w-4 text-rose-400" /> : <Volume2 className="h-4 w-4" />}
                                     </button>
-                                    <span className="inline-flex items-center gap-1.5 font-bold text-rose-500">
-                                        <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping"></span>
-                                        LIVE
+                                    <span className="inline-flex items-center gap-1.5 font-bold text-amber-300">
+                                        <span className="h-2 w-2 rounded-full bg-amber-400"></span>
+                                        প্রিভিউ
                                     </span>
                                 </div>
 
@@ -300,18 +289,18 @@ export default function StudioLiveClassView({
                                 </div>
                                 <div className="min-w-0">
                                     <h4 className="text-xs md:text-sm font-bold text-white leading-snug line-clamp-2">
-                                        পশ্চিমবঙ্গের ইতিহাস - ক্লাস নোটস.pdf
+                                        ক্লাস নোটস
                                     </h4>
-                                    <span className="text-[11px] text-slate-400 font-mono mt-1 block">2.4 MB</span>
+                                    <span className="text-[11px] text-slate-400 mt-1 block">নোটস ট্যাবে পাওয়া যাবে</span>
                                 </div>
                             </div>
 
                             <button
-                                onClick={() => alert('ক্লাস নোটস ডাউনলোড শুরু হচ্ছে...')}
+                                onClick={() => onOpenNotes && onOpenNotes()}
                                 className="mt-4 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition-transform active:scale-95"
                             >
                                 <Download className="h-3.5 w-3.5" />
-                                ডাউনলোড
+                                নোটস দেখুন
                             </button>
                         </div>
 
@@ -319,24 +308,24 @@ export default function StudioLiveClassView({
                         <div className="rounded-2xl border border-white/10 bg-[#0b1528] p-4 flex flex-col justify-between shadow-xl">
                             <div>
                                 <h4 className="text-xs md:text-sm font-black text-amber-300 mb-2.5">
-                                    আজকের ক্লাসের মূল পয়েন্ট
+                                    ক্লাস শুরুর আগে
                                 </h4>
                                 <ul className="space-y-1.5 text-xs text-slate-200">
                                     <li className="flex items-center gap-2">
                                         <CheckCircle2 className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                                        <span>মুঘল প্রশাসনের বৈশিষ্ট্য</span>
+                                        <span>ক্যামেরা ও মাইক পরীক্ষা করুন</span>
                                     </li>
                                     <li className="flex items-center gap-2">
                                         <CheckCircle2 className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                                        <span>বাংলায় মুঘল প্রভাব ও সুবাদার</span>
+                                        <span>পাঠের স্লাইড প্রস্তুত রাখুন</span>
                                     </li>
                                     <li className="flex items-center gap-2">
                                         <CheckCircle2 className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                                        <span>সংবিধানের মৌলিক অধিকার</span>
+                                        <span>কুইজ প্রশ্ন বেছে নিন</span>
                                     </li>
                                     <li className="flex items-center gap-2">
                                         <CheckCircle2 className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                                        <span>ভারতের প্রধান নদী ও পর্বত</span>
+                                        <span>রেকর্ডিং চালু করুন</span>
                                     </li>
                                 </ul>
                             </div>
@@ -350,17 +339,17 @@ export default function StudioLiveClassView({
                                 </div>
                                 <div>
                                     <h4 className="text-xs md:text-sm font-bold text-white">
-                                        নিয়মিত লাইভ ক্লাসে থাকুন, এগিয়ে থাকুন!
+                                        নিয়মিত অনুশীলনে এগিয়ে থাকুন!
                                     </h4>
-                                    <p className="text-[11px] text-slate-400 mt-0.5">প্রতিদিনের রেগুলারিটি লিডারবোর্ড স্কোর বাড়ায়</p>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">প্রতিদিন মক টেস্ট দিলে আপনার আসল অগ্রগতি ড্যাশবোর্ডে দেখা যাবে</p>
                                 </div>
                             </div>
 
                             <button
-                                onClick={() => alert('আগামীকালের ক্লাসের রিমাইন্ডার সেট করা হয়েছে!')}
+                                onClick={() => onOpenMockTest && onOpenMockTest()}
                                 className="mt-4 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition-transform active:scale-95"
                             >
-                                আগামী ক্লাস দেখুন ➔
+                                মক টেস্ট দিন ➔
                             </button>
                         </div>
                     </div>
@@ -371,9 +360,8 @@ export default function StudioLiveClassView({
                     {/* Top Class Info Card */}
                     <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl">
                         <div className="flex items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-black text-white">
-                                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span>
-                                LIVE
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-black text-slate-950">
+                                স্টুডিও প্রিভিউ
                             </span>
                             <span className="font-mono text-xs font-bold text-slate-300 flex items-center gap-1">
                                 <Clock className="h-3.5 w-3.5 text-amber-400" />
@@ -382,32 +370,24 @@ export default function StudioLiveClassView({
                         </div>
 
                         <h3 className="mt-3 text-base md:text-lg font-black text-white leading-snug">
-                            পশ্চিমবঙ্গের ইতিহাস <span className="text-amber-300 text-sm font-bold">(Important Topics)</span>
+                            লাইভ ক্লাস স্টুডিও
                         </h3>
 
                         <div className="mt-2.5 flex items-center gap-4 text-xs text-slate-400 font-semibold">
                             <span className="flex items-center gap-1">
-                                <Calendar className="h-3.5 w-3.5 text-blue-400" />
-                                আজ, 16 Nov, 2026
-                            </span>
-                            <span className="flex items-center gap-1">
                                 <Clock className="h-3.5 w-3.5 text-emerald-400" />
-                                সন্ধ্যা 07:00 PM
+                                সেশন টাইমার: {formatElapsedTime(elapsedTime)}
                             </span>
                         </div>
 
                         {/* Teacher Profile Box */}
                         <div className="mt-4 flex items-center gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/5">
-                            <div className="h-11 w-11 rounded-full overflow-hidden border-2 border-amber-400 shrink-0 bg-slate-800">
-                                <img
-                                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
-                                    alt="Instructor"
-                                    className="h-full w-full object-cover"
-                                />
+                            <div className="h-11 w-11 rounded-full border-2 border-amber-400 shrink-0 bg-slate-800 flex items-center justify-center">
+                                <Radio className="h-5 w-5 text-amber-300" />
                             </div>
                             <div>
-                                <h4 className="text-xs md:text-sm font-bold text-white">অরুণদীপ সেনগুপ্ত</h4>
-                                <p className="text-[11px] text-amber-300 font-medium">History Expert • WBCS Special</p>
+                                <h4 className="text-xs md:text-sm font-bold text-white">উপস্থাপক</h4>
+                                <p className="text-[11px] text-amber-300 font-medium">ক্লাস শুরু হলে শিক্ষকের তথ্য এখানে দেখা যাবে</p>
                             </div>
                         </div>
                     </div>
@@ -418,11 +398,10 @@ export default function StudioLiveClassView({
                         <div className="flex items-center justify-between pb-3 border-b border-white/10 px-1">
                             <h4 className="text-sm font-bold text-white flex items-center gap-2">
                                 <MessageSquare className="h-4 w-4 text-amber-400" />
-                                লাইভ চ্যাট
+                                ক্লাস চ্যাট
                             </h4>
-                            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
-                                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                2.8K মেসেজ
+                            <span className="text-xs font-semibold text-slate-400 flex items-center gap-1">
+                                {toBn(messages.length)}টি মেসেজ
                             </span>
                         </div>
 
@@ -431,6 +410,11 @@ export default function StudioLiveClassView({
                             ref={chatContainerRef}
                             className="flex-1 overflow-y-auto py-3 space-y-3 pr-1 text-xs scrollbar-thin scrollbar-thumb-white/10"
                         >
+                            {messages.length === 0 && (
+                                <p className="text-slate-400 leading-relaxed">
+                                    এখনো কোনো বার্তা নেই। ক্লাস চলাকালে ছাত্রদের বার্তা এখানে আসবে।
+                                </p>
+                            )}
                             {messages.map((m) => (
                                 <div key={m.id} className="flex items-start gap-2.5">
                                     <div
