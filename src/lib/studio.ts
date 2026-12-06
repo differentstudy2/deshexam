@@ -102,6 +102,25 @@ const BN_TITLES: Record<string, string> = {
   "Pata Bahar": "পাতাবাহার",
 };
 
+/** Resolve a test's class number (5–12) from its taxonomy classId. */
+export function getStudioClassNumber(t: any): number | null {
+  const title = getStudioTaxonomyTitle(t?.classId) || t?.classId || "";
+  const m = String(title).match(/(\d{1,2})/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n >= 5 && n <= 12 ? n : null;
+}
+
+/** Real per-class test counts from the assessments passed in. */
+export function countTestsByClass(tests: any[]): Record<number, number> {
+  const counts: Record<number, number> = {};
+  for (const t of tests || []) {
+    const n = getStudioClassNumber(t);
+    if (n !== null) counts[n] = (counts[n] || 0) + 1;
+  }
+  return counts;
+}
+
 /** Same taxonomy-title resolution as the presentation list page. */
 export function getStudioTaxonomyTitle(
   id?: string,

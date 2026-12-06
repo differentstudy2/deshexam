@@ -1,6 +1,8 @@
 'use client';
 
 import React, { ReactNode } from 'react';
+import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
 import {
     Home,
     Calendar,
@@ -14,7 +16,6 @@ import {
     Crown,
     Headphones,
     Search,
-    Bell,
     ChevronRight,
     Radio
 } from 'lucide-react';
@@ -53,6 +54,10 @@ export default function StudioLayout({
     onSelectTab,
     children,
 }: StudioLayoutProps) {
+    const { user, userProfile } = useAuth();
+    const displayName: string =
+        userProfile?.displayName || user?.displayName || user?.email || '';
+    const initial = displayName ? displayName.trim().charAt(0).toUpperCase() : '?';
     return (
         <div className="min-h-screen bg-[#040916] text-white flex flex-col font-sans selection:bg-amber-400 selection:text-slate-950">
             {/* Top Bar matching Image 1 & 2 */}
@@ -82,30 +87,35 @@ export default function StudioLayout({
                         />
                     </div>
 
-                    {/* Right User & Notifications */}
+                    {/* Right: real user state — avatar when signed in, login link otherwise */}
                     <div className="flex items-center gap-3">
-                        {/* Notification Bell with Badge 3 */}
-                        <button
-                            onClick={() => alert('৩টি নতুন লাইভ ক্লাস ও মক টেস্ট নোটিফিকেশন আছে')}
-                            className="relative p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition-colors"
-                        >
-                            <Bell className="h-5 w-5" />
-                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[10px] font-black text-white shadow">
-                                3
-                            </span>
-                        </button>
-
-                        {/* User Profile Avatar */}
-                        <div className="flex items-center gap-2.5 pl-2 border-l border-white/10">
-                            <div className="relative h-9 w-9 rounded-full overflow-hidden border-2 border-amber-400 bg-slate-800">
-                                <img
-                                    src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80"
-                                    alt="User Avatar"
-                                    className="h-full w-full object-cover"
-                                />
-                                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border border-black"></span>
+                        {user ? (
+                            <div className="flex items-center gap-2.5 pl-2 border-l border-white/10">
+                                <div className="relative h-9 w-9 rounded-full overflow-hidden border-2 border-amber-400 bg-slate-800 flex items-center justify-center">
+                                    {user.photoURL ? (
+                                        <img
+                                            src={user.photoURL}
+                                            alt={displayName || 'User'}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : (
+                                        <span className="text-sm font-black text-amber-300">{initial}</span>
+                                    )}
+                                </div>
+                                {displayName && (
+                                    <span className="hidden md:block text-xs font-bold text-slate-200 max-w-[140px] truncate">
+                                        {displayName}
+                                    </span>
+                                )}
                             </div>
-                        </div>
+                        ) : (
+                            <Link
+                                href="/login"
+                                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-transform active:scale-95"
+                            >
+                                লগইন
+                            </Link>
+                        )}
                     </div>
                 </div>
             </header>
@@ -152,9 +162,6 @@ export default function StudioLayout({
                                         {item.icon}
                                     </span>
                                     <span className="flex-1 text-left">{item.label}</span>
-                                    {item.id === 'live_class' && !isActive && (
-                                        <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
-                                    )}
                                 </button>
                             );
                         })}
@@ -167,14 +174,14 @@ export default function StudioLayout({
                             <h4 className="text-xs font-black text-white">Premium Plan</h4>
                         </div>
                         <p className="text-[11px] text-amber-200">
-                            আরও বেশি সুবিধা পান — আনলিমিটেড মক টেস্ট ও লাইভ ক্লাস।
+                            মক টেস্ট, অধ্যায়ভিত্তিক নোট ও ভিডিও ক্লাসের সুবিধা পেতে প্ল্যানগুলো দেখুন।
                         </p>
-                        <button
-                            onClick={() => alert('প্রিমিয়াম প্ল্যান প্যাকেজ সমূহ শীঘ্রই চালু হবে')}
+                        <Link
+                            href="/pricing"
                             className="mt-1 w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1 shadow-md transition-transform active:scale-95"
                         >
-                            Upgrade Now ➔
-                        </button>
+                            প্ল্যান দেখুন ➔
+                        </Link>
                     </div>
 
                     {/* Help / Contact Footer */}

@@ -24,10 +24,18 @@ import {
     type StudioBgTheme,
     type StudioRecordingQuality,
 } from '@/lib/studio';
-import { toBn } from '@/lib/wb-board';
-import { Search, Layers, Radio, Video, Mic, Palette, FolderOpen, Film } from 'lucide-react';
+import Link from 'next/link';
+import { CLASSES, SUBJECTS_BY_CLASS, boardForClass, classLabel, toBn } from '@/lib/wb-board';
+import { countTestsByClass } from '@/lib/studio';
+import {
+    useStudioUserStats,
+    submissionPercent,
+} from './useStudioUserStats';
+import { Search, Layers, Radio, Video, Mic, Palette, FolderOpen, Film, LogIn } from 'lucide-react';
 
 export default function StudioClient({ assessments }: { assessments: any[] }) {
+    const stats = useStudioUserStats();
+    const testsByClass = useMemo(() => countTestsByClass(assessments), [assessments]);
     const [currentTab, setCurrentTab] = useState<StudioNavTab>('dashboard');
     const [search, setSearch] = useState('');
     const [selectedType, setSelectedType] = useState<string>('all');
@@ -129,6 +137,8 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                     onStartTest={handlePresent}
                     onSwitchToLive={() => setCurrentTab('live_class')}
                     onSwitchToMockTests={() => setCurrentTab('mock_tests')}
+                    onSwitchToNotes={() => setCurrentTab('notes')}
+                    onSwitchToRevision={() => setCurrentTab('revision')}
                 />
             )}
 
@@ -137,6 +147,7 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                 <StudioLiveClassView
                     onOpenQuiz={() => handlePresent(assessments[0] || {})}
                     onOpenMockTest={() => handlePresent(assessments[0] || {})}
+                    onOpenNotes={() => setCurrentTab('notes')}
                 />
             )}
 
@@ -208,38 +219,39 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                             🎓 {currentTab === 'courses' ? 'কোর্সসমূহ' : 'স্টাডি ম্যাটেরিয়াল'}
                         </h2>
                         <p className="text-xs md:text-sm text-slate-400 mt-1">
-                            পশ্চিমবঙ্গ ও সর্বভারতীয় প্রতিযোগিতামূলক পরীক্ষার পূর্ণাঙ্গ প্রস্তুতি কোর্স ও অধ্যায়ভিত্তিক স্টাডি ম্যাটেরিয়াল
+                            পশ্চিমবঙ্গ বোর্ডের ক্লাস ৫–১২ — বিষয়ভিত্তিক মক টেস্ট, কুইজ ও স্টাডি ম্যাটেরিয়াল
                         </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        {[
-                            { title: 'পশ্চিমবঙ্গের ইতিহাস ও সংস্কৃতি', lectures: '50+ লেকচার', hours: '8 ঘণ্টা', tag: 'WBCS Special' },
-                            { title: 'ভারতের সংবিধান ও রাষ্ট্রব্যবস্থা', lectures: '60+ লেকচার', hours: '10 ঘণ্টা', tag: 'Polity Pro' },
-                            { title: 'ভারতের ও পশ্চিমবঙ্গের ভূগোল', lectures: '70+ লেকচার', hours: '12 ঘণ্টা', tag: 'Geography Master' },
-                            { title: 'সাধারণ বিজ্ঞান ও প্রযুক্তি', lectures: '45+ লেকচার', hours: '7 ঘণ্টা', tag: 'Science & Tech' },
-                            { title: 'পাটিগণিত ও যুক্তিনির্ভর রিজনিং', lectures: '80+ লেকচার', hours: '15 ঘণ্টা', tag: 'Math & Reasoning' },
-                            { title: 'সাম্প্রতিক ঘটনাবলী ও জিকে (Current Affairs)', lectures: '30+ লেকচার', hours: '5 ঘণ্টা', tag: 'GK Monthly' },
-                        ].map((c, i) => (
-                            <div key={i} className="rounded-2xl border border-white/10 bg-[#0b1528] p-5 shadow-xl flex flex-col justify-between">
-                                <div>
-                                    <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-md">
-                                        {c.tag}
-                                    </span>
-                                    <h3 className="text-base font-bold text-white mt-2 leading-snug">{c.title}</h3>
-                                    <div className="mt-2 text-xs text-slate-400 flex items-center gap-3">
-                                        <span>▶ {c.lectures}</span>
-                                        <span>⏱️ {c.hours}</span>
+                        {CLASSES.map((n) => {
+                            const count = testsByClass[n] || 0;
+                            const subjects = SUBJECTS_BY_CLASS[n] || [];
+                            return (
+                                <div key={n} className="rounded-2xl border border-white/10 bg-[#0b1528] p-5 shadow-xl flex flex-col justify-between">
+                                    <div>
+                                        <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-md">
+                                            {boardForClass(n)}
+                                            {n === 10 ? ' · মাধ্যমিক' : n === 12 ? ' · উচ্চমাধ্যমিক' : ''}
+                                        </span>
+                                        <h3 className="text-base font-bold text-white mt-2 leading-snug">{classLabel(n)}</h3>
+                                        <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                                            {subjects.join(' · ')}
+                                        </p>
+                                        <div className="mt-2 text-xs text-slate-400 flex items-center gap-3">
+                                            <span>▶ {count > 0 ? `${toBn(count)}টি টেস্ট ও কুইজ` : 'টেস্ট শীঘ্রই আসছে'}</span>
+                                            <span>📚 {toBn(subjects.length)}টি বিষয়</span>
+                                        </div>
                                     </div>
+                                    <Link
+                                        href={`/class/${n}`}
+                                        className="mt-4 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1 shadow transition-transform active:scale-95"
+                                    >
+                                        ক্লাসে যান ➔
+                                    </Link>
                                 </div>
-                                <button
-                                    onClick={() => handleLaunchOverlay(assessments[0] || { title: c.title, type: 'Mock Test' })}
-                                    className="mt-4 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1 shadow transition-transform active:scale-95"
-                                >
-                                    কোর্সে যোগ দিন ➔
-                                </button>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             )}
@@ -256,23 +268,95 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
-                            <span className="text-4xl font-black text-amber-400">72%</span>
-                            <span className="text-sm font-bold text-white mt-1">সামগ্রিক নির্ভুলতা</span>
-                            <span className="text-xs text-slate-400 mt-1">১২টি মক টেস্ট সম্পন্ন</span>
+                    {stats.user ? (
+                        <>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
+                                    <span className="text-4xl font-black text-amber-400">
+                                        {stats.accuracy !== null ? `${toBn(stats.accuracy)}%` : '—'}
+                                    </span>
+                                    <span className="text-sm font-bold text-white mt-1">সামগ্রিক নির্ভুলতা</span>
+                                    <span className="text-xs text-slate-400 mt-1">
+                                        {stats.completedCount > 0
+                                            ? `${toBn(stats.completedCount)}টি টেস্ট সম্পন্ন`
+                                            : 'এখনো কোনো টেস্ট দেওয়া হয়নি'}
+                                    </span>
+                                </div>
+                                <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
+                                    <span className="text-4xl font-black text-emerald-400">
+                                        {stats.bestScore !== null ? `${toBn(stats.bestScore)}%` : '—'}
+                                    </span>
+                                    <span className="text-sm font-bold text-white mt-1">সেরা স্কোর</span>
+                                    <span className="text-xs text-slate-400 mt-1">সব টেস্টের মধ্যে সর্বোচ্চ</span>
+                                </div>
+                                <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
+                                    <span className="text-4xl font-black text-blue-400">{toBn(stats.streak)} দিন</span>
+                                    <span className="text-sm font-bold text-white mt-1">ধারাবাহিক স্টাডি স্ট্রিক</span>
+                                    <span className="text-xs text-slate-400 mt-1">প্রতিদিন অনুশীলন চালিয়ে যান</span>
+                                </div>
+                            </div>
+
+                            {stats.submissions.length > 0 ? (
+                                <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl">
+                                    <h3 className="text-sm font-black text-white">
+                                        {currentTab === 'revision' ? 'রিভিশনের জন্য সাম্প্রতিক ফলাফল' : 'সাম্প্রতিক ফলাফল'}
+                                    </h3>
+                                    <div className="mt-3 flex flex-col gap-2.5">
+                                        {stats.submissions.slice(0, 5).map((s: any) => {
+                                            const pct = submissionPercent(s);
+                                            return (
+                                                <div
+                                                    key={s.id}
+                                                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-4 py-3"
+                                                >
+                                                    <span className="text-xs font-bold text-white truncate">
+                                                        {s.testTitle || 'মক টেস্ট'}
+                                                    </span>
+                                                    <span className="text-xs font-black text-amber-300 shrink-0">
+                                                        {pct !== null ? `${toBn(pct)}%` : '—'}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                    <button
+                                        onClick={() => setCurrentTab('mock_tests')}
+                                        className="mt-4 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-transform active:scale-95"
+                                    >
+                                        আবার অনুশীলন করুন ➔
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center">
+                                    <p className="text-sm font-bold text-white">এখনো কোনো ফলাফল নেই</p>
+                                    <p className="text-xs text-slate-400 mt-1">
+                                        প্রথম মক টেস্ট দিলে এখানে আপনার আসল স্কোর ও অগ্রগতি দেখা যাবে।
+                                    </p>
+                                    <button
+                                        onClick={() => setCurrentTab('mock_tests')}
+                                        className="mt-3 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-transform active:scale-95"
+                                    >
+                                        মক টেস্ট শুরু করুন ➔
+                                    </button>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-6 shadow-xl text-center flex flex-col items-center">
+                            <p className="text-base font-black text-white">লগইন করে শুরু করো</p>
+                            <p className="text-xs md:text-sm text-slate-400 mt-1.5 max-w-md leading-relaxed">
+                                লগইন করলে আপনার আসল স্কোর, সম্পন্ন টেস্ট আর ধারাবাহিক স্টাডি এখানে দেখা যাবে।
+                                স্টুডিওতে এখন {toBn(assessments.length)}টি টেস্ট ও কুইজ আছে।
+                            </p>
+                            <Link
+                                href="/login"
+                                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-transform active:scale-95"
+                            >
+                                <LogIn className="h-4 w-4" />
+                                লগইন করুন
+                            </Link>
                         </div>
-                        <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
-                            <span className="text-4xl font-black text-emerald-400">85%</span>
-                            <span className="text-sm font-bold text-white mt-1">ইতিহাস ও সংবিধান</span>
-                            <span className="text-xs text-slate-400 mt-1">সর্বোচ্চ পারফর্মেন্স ক্যাটাগরি</span>
-                        </div>
-                        <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
-                            <span className="text-4xl font-black text-blue-400">7 দিন</span>
-                            <span className="text-sm font-bold text-white mt-1">ধারাবাহিক স্টাডি স্ট্রিক</span>
-                            <span className="text-xs text-slate-400 mt-1">র‍্যাংক: টপ ১০%</span>
-                        </div>
-                    </div>
+                    )}
                 </div>
             )}
 
