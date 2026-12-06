@@ -32,7 +32,7 @@ export default function StudioCardGrid({
 }) {
   if (tests.length === 0) {
     return (
-      <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-10 text-center">
+      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-10 text-center">
         <p className="text-xl font-black text-white">
           কোনো প্রেজেন্টেশন পাওয়া যায়নি।
         </p>
@@ -52,7 +52,7 @@ export default function StudioCardGrid({
         return (
           <div
             key={slug}
-            className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-sm transition-colors hover:border-white/25"
+            className="flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-5 shadow-sm transition-colors hover:border-white/25"
           >
             <div>
               <span
@@ -85,7 +85,7 @@ export default function StudioCardGrid({
                   <button
                     onClick={() => onLaunchOverlay(test)}
                     disabled={loading}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2.5 text-xs md:text-sm font-black text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2.5 text-xs md:text-sm font-black text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60"
                     title="হোয়াইটবোর্ড ও লাইভ ড্রয়িং মোড সহ ফুল প্রেজেন্টেশন খুলুন"
                   >
                     <Sparkles className="h-4 w-4 text-amber-300" />
@@ -95,7 +95,7 @@ export default function StudioCardGrid({
                 <button
                   onClick={() => onPresent(test)}
                   disabled={loading}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] px-3.5 py-2.5 text-xs md:text-sm font-bold text-white transition-colors disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] px-3.5 py-2.5 text-xs md:text-sm font-bold text-white transition-colors disabled:opacity-60"
                   title="ক্লিন স্টুডিও প্লেয়ার"
                 >
                   <Play className="h-3.5 w-3.5" />
@@ -107,7 +107,7 @@ export default function StudioCardGrid({
                 <button
                   onClick={() => onAutoVideo(test)}
                   disabled={loading}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/20 to-yellow-500/15 hover:from-amber-500/30 hover:to-yellow-500/25 py-2 text-xs font-extrabold text-amber-200 transition-colors disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-400/35 bg-gradient-to-r from-amber-500/20 to-yellow-500/15 hover:from-amber-500/30 hover:to-yellow-500/25 py-2 text-xs font-extrabold text-amber-200 transition-colors disabled:opacity-60"
                   title="স্ক্রিন রেকর্ডিং ছাড়াই সরাসরি MP4 ভিডিও বানান"
                 >
                   <Film className="h-3.5 w-3.5 text-amber-300" />
@@ -117,7 +117,7 @@ export default function StudioCardGrid({
 
               <Link
                 href={`/presentation/${slug}`}
-                className="inline-flex w-full items-center justify-center gap-1 rounded-2xl border border-white/10 bg-black/20 py-2 text-xs font-semibold text-slate-400 transition-colors hover:border-white/20 hover:text-white"
+                className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-white/10 bg-black/20 py-2 text-xs font-semibold text-slate-400 transition-colors hover:border-white/20 hover:text-white"
               >
                 <Eye className="h-3.5 w-3.5" />
                 পেজে আলাদাভাবে খুলুন

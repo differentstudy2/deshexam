@@ -1,31 +1,24 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import StudioLayout, { StudioNavTab } from './StudioLayout';
 import StudioDashboardView from './views/StudioDashboardView';
+import StudioMockTestsView from './views/StudioMockTestsView';
 import StudioLiveClassView from './views/StudioLiveClassView';
-import StudioCardGrid from './StudioCardGrid';
-import StudioStats from './StudioStats';
-import StudioBroadcastConsole from './StudioBroadcastConsole';
-import StudioCameraAudioMixer from './StudioCameraAudioMixer';
-import StudioScreenRecorder from './StudioScreenRecorder';
-import StudioGraphicsBranding from './StudioGraphicsBranding';
-import StudioVault from './StudioVault';
+import StudioYouTubeLivePanel from './views/StudioYouTubeLivePanel';
+import StudioSettingsView from './views/StudioSettingsView';
 import StudioPlayer from './player/StudioPlayer';
 import StudioAutoVideoModal from './exporter/StudioAutoVideoModal';
 import { DEFAULT_STUDIO_QUESTIONS } from './player/questions';
 import PresentationOverlay from '@/components/assessment/PresentationOverlay';
 import type { StudioTest } from './player/types';
 import {
-    STUDIO_THEMES,
-    STUDIO_RECORDING_QUALITIES,
-    getStudioQuestionCount,
     getStudioTaxonomyTitle,
     type StudioBgTheme,
     type StudioRecordingQuality,
 } from '@/lib/studio';
-import { toBn } from '@/lib/wb-board';
-import { Search, Layers, Radio, Video, Mic, Palette, FolderOpen, Film } from 'lucide-react';
+
+const VALID_TABS: StudioNavTab[] = ['dashboard', 'mock_tests', 'live_class', 'settings'];
 
 export default function StudioClient({ assessments }: { assessments: any[] }) {
     const [currentTab, setCurrentTab] = useState<StudioNavTab>('dashboard');
@@ -34,7 +27,36 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
     const [theme, setTheme] = useState<StudioBgTheme>('grid');
     const [recording, setRecording] = useState<StudioRecordingQuality>('high');
 
-    // Player modal states
+    // Sync active tab with URL query (?tab=...) so refresh & back button preserve tab
+    useEffect(() => {
+        const readTabFromUrl = () => {
+            const params = new URLSearchParams(window.location.search);
+            const t = params.get('tab') as StudioNavTab | null;
+            if (t && VALID_TABS.includes(t)) {
+                setCurrentTab(t);
+            } else {
+                setCurrentTab('dashboard');
+            }
+        };
+        readTabFromUrl();
+        window.addEventListener('popstate', readTabFromUrl);
+        return () => window.removeEventListener('popstate', readTabFromUrl);
+    }, []);
+
+    const handleSelectTab = useCallback((tab: StudioNavTab) => {
+        setCurrentTab(tab);
+        if (typeof window !== 'undefined') {
+            const url = new URL(window.location.href);
+            if (tab === 'dashboard') {
+                url.searchParams.delete('tab');
+            } else {
+                url.searchParams.set('tab', tab);
+            }
+            window.history.pushState({}, '', url.toString());
+        }
+    }, []);
+
+    // Player & Export modal states
     const [active, setActive] = useState<{ test: StudioTest; questions: any[] } | null>(null);
     const [overlayActive, setOverlayActive] = useState<any | null>(null);
     const [exportTarget, setExportTarget] = useState<{
@@ -51,18 +73,17 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
             const matchesSearch =
                 !q ||
                 (t.title || '').toLowerCase().includes(q) ||
-                (t.subjectId || '').toLowerCase().includes(q) ||
+                (t.subject || '').toLowerCase().includes(q) ||
                 (t.chapter || '').toLowerCase().includes(q);
             const matchesType = selectedType === 'all' || (t.type || 'Mock Test') === selectedType;
             return matchesSearch && matchesType;
         });
     }, [assessments, search, selectedType]);
 
-    const taxonomyLine = (test: any, fields: string[]) =>
-        fields
-            .map((f) => getStudioTaxonomyTitle(test[f], test.language) || test[f])
-            .filter(Boolean)
-            .join(' • ');
+    const taxonomyLine = (test: any, keys: string[]): string | undefined => {
+        const parts = keys.map((k) => getStudioTaxonomyTitle(test?.[k])).filter(Boolean);
+        return parts.length ? parts.join(' • ') : undefined;
+    };
 
     const toStudioTest = (test: any): StudioTest => ({
         title: test.title,
@@ -96,20 +117,17 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
         return DEFAULT_STUDIO_QUESTIONS;
     };
 
-    // Launch into full Studio Pro Quiz Player (16:9 Landscape / 9:16 Vertical)
     const handlePresent = async (test: any) => {
         const studioTest = toStudioTest(test || {});
         const questions = await resolveTestQuestions(test);
         setActive({ test: studioTest, questions });
     };
 
-    // Launch into full PresentationOverlay (Whiteboard, Math, Live Draw, Confetti, TTS)
     const handleLaunchOverlay = async (test: any) => {
         const questions = await resolveTestQuestions(test);
         setOverlayActive({ ...(test || {}), questions });
     };
 
-    // Launch client-side Auto MP4 Video Generator (zero localhost, zero screen recording)
     const handleAutoVideo = async (test: any) => {
         const studioTest = toStudioTest(test || {});
         const questions = await resolveTestQuestions(test);
@@ -121,191 +139,59 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
     };
 
     return (
-        <StudioLayout currentTab={currentTab} onSelectTab={setCurrentTab}>
-            {/* View 1: Main Dashboard (Image 1) */}
+        <StudioLayout
+            currentTab={currentTab}
+            onSelectTab={handleSelectTab}
+            search={search}
+            onSearchChange={(val) => {
+                setSearch(val);
+                if (val.trim() && currentTab !== 'mock_tests') {
+                    handleSelectTab('mock_tests');
+                }
+            }}
+            onQuickAutoVideo={() => handleAutoVideo(filteredTests[0] || assessments[0] || {})}
+        >
             {currentTab === 'dashboard' && (
                 <StudioDashboardView
                     tests={assessments}
                     onStartTest={handlePresent}
-                    onSwitchToLive={() => setCurrentTab('live_class')}
-                    onSwitchToMockTests={() => setCurrentTab('mock_tests')}
+                    onLaunchOverlay={handleLaunchOverlay}
+                    onAutoVideo={handleAutoVideo}
+                    onSwitchToLive={() => handleSelectTab('live_class')}
+                    onSwitchToMockTests={() => handleSelectTab('mock_tests')}
                 />
             )}
 
-            {/* View 2: Live Class Studio Stage (Image 2) */}
-            {currentTab === 'live_class' && (
-                <StudioLiveClassView
-                    onOpenQuiz={() => handlePresent(assessments[0] || {})}
-                    onOpenMockTest={() => handlePresent(assessments[0] || {})}
-                />
-            )}
-
-            {/* View 3: Mock Tests & Assessments List */}
             {currentTab === 'mock_tests' && (
-                <div className="flex flex-col gap-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl border border-white/10 bg-[#0b1528] shadow-xl">
-                        <div>
-                            <h2 className="text-xl md:text-2xl font-black text-white">
-                                📝 সকল মক টেস্ট ও কুইজ প্রশ্নব্যাংক
-                            </h2>
-                            <p className="text-xs md:text-sm text-slate-400 mt-1">
-                                ফুল প্রেজেন্টেশন মোড, স্টুডিও প্লেয়ার বা স্ক্রিন রেকর্ডিং ছাড়াই সরাসরি অটো MP4 ভিডিও বানান
-                            </p>
-                        </div>
-                        <button
-                            onClick={() => handleAutoVideo(filteredTests[0] || assessments[0] || {})}
-                            disabled={isLoadingPlayer}
-                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-2.5 text-xs md:text-sm font-black text-slate-950 shadow-lg hover:brightness-105 transition-all disabled:opacity-60"
-                        >
-                            <Film className="h-4 w-4" />
-                            অটো MP4 জেনারেটর
-                        </button>
-                    </div>
+                <StudioMockTestsView
+                    tests={filteredTests}
+                    search={search}
+                    onSearchChange={setSearch}
+                    selectedType={selectedType}
+                    onSelectedTypeChange={setSelectedType}
+                    loading={isLoadingPlayer}
+                    onPresent={handlePresent}
+                    onLaunchOverlay={handleLaunchOverlay}
+                    onAutoVideo={handleAutoVideo}
+                />
+            )}
 
-                    {/* Search & Filter pills */}
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <input
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="মক টেস্ট বা বিষয় খুঁজুন…"
-                                className="w-full rounded-2xl border border-white/10 bg-black/40 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
-                            />
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            {(['all', 'Mock Test', 'Quiz', 'Practice Set'] as const).map((t) => (
-                                <button
-                                    key={t}
-                                    onClick={() => setSelectedType(t)}
-                                    className={`rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
-                                        selectedType === t
-                                            ? 'border-amber-400 bg-amber-400 text-slate-950 shadow-md'
-                                            : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20'
-                                    }`}
-                                >
-                                    {t === 'all' ? 'সব টেস্ট' : t}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <StudioCardGrid
-                        tests={filteredTests}
-                        loading={isLoadingPlayer}
-                        onPresent={handlePresent}
-                        onLaunchOverlay={handleLaunchOverlay}
-                        onAutoVideo={handleAutoVideo}
+            {currentTab === 'live_class' && (
+                <div className="flex flex-col gap-6">
+                    <StudioYouTubeLivePanel />
+                    <StudioLiveClassView
+                        onOpenQuiz={() => handlePresent(assessments[0] || {})}
+                        onOpenMockTest={() => handlePresent(assessments[0] || {})}
                     />
                 </div>
             )}
 
-            {/* View 4: Courses & Study Material */}
-            {(currentTab === 'courses' || currentTab === 'study_material') && (
-                <div className="flex flex-col gap-6">
-                    <div className="p-5 rounded-3xl border border-white/10 bg-[#0b1528] shadow-xl">
-                        <h2 className="text-xl md:text-2xl font-black text-white">
-                            🎓 {currentTab === 'courses' ? 'কোর্সসমূহ' : 'স্টাডি ম্যাটেরিয়াল'}
-                        </h2>
-                        <p className="text-xs md:text-sm text-slate-400 mt-1">
-                            পশ্চিমবঙ্গ ও সর্বভারতীয় প্রতিযোগিতামূলক পরীক্ষার পূর্ণাঙ্গ প্রস্তুতি কোর্স ও অধ্যায়ভিত্তিক স্টাডি ম্যাটেরিয়াল
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        {[
-                            { title: 'পশ্চিমবঙ্গের ইতিহাস ও সংস্কৃতি', lectures: '50+ লেকচার', hours: '8 ঘণ্টা', tag: 'WBCS Special' },
-                            { title: 'ভারতের সংবিধান ও রাষ্ট্রব্যবস্থা', lectures: '60+ লেকচার', hours: '10 ঘণ্টা', tag: 'Polity Pro' },
-                            { title: 'ভারতের ও পশ্চিমবঙ্গের ভূগোল', lectures: '70+ লেকচার', hours: '12 ঘণ্টা', tag: 'Geography Master' },
-                            { title: 'সাধারণ বিজ্ঞান ও প্রযুক্তি', lectures: '45+ লেকচার', hours: '7 ঘণ্টা', tag: 'Science & Tech' },
-                            { title: 'পাটিগণিত ও যুক্তিনির্ভর রিজনিং', lectures: '80+ লেকচার', hours: '15 ঘণ্টা', tag: 'Math & Reasoning' },
-                            { title: 'সাম্প্রতিক ঘটনাবলী ও জিকে (Current Affairs)', lectures: '30+ লেকচার', hours: '5 ঘণ্টা', tag: 'GK Monthly' },
-                        ].map((c, i) => (
-                            <div key={i} className="rounded-2xl border border-white/10 bg-[#0b1528] p-5 shadow-xl flex flex-col justify-between">
-                                <div>
-                                    <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-md">
-                                        {c.tag}
-                                    </span>
-                                    <h3 className="text-base font-bold text-white mt-2 leading-snug">{c.title}</h3>
-                                    <div className="mt-2 text-xs text-slate-400 flex items-center gap-3">
-                                        <span>▶ {c.lectures}</span>
-                                        <span>⏱️ {c.hours}</span>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => handleLaunchOverlay(assessments[0] || { title: c.title, type: 'Mock Test' })}
-                                    className="mt-4 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1 shadow transition-transform active:scale-95"
-                                >
-                                    কোর্সে যোগ দিন ➔
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* View 5: Revision & Progress */}
-            {(currentTab === 'revision' || currentTab === 'progress') && (
-                <div className="flex flex-col gap-6">
-                    <div className="p-5 rounded-3xl border border-white/10 bg-[#0b1528] shadow-xl">
-                        <h2 className="text-xl md:text-2xl font-black text-white">
-                            📊 {currentTab === 'progress' ? 'আমার অগ্রগতি ও বিশ্লেষণ' : 'রিভিশন প্ল্যান'}
-                        </h2>
-                        <p className="text-xs md:text-sm text-slate-400 mt-1">
-                            আপনার প্রতিটি পরীক্ষার স্কোর, দুর্বল বিষয় এবং পরবর্তী রিভিশনের তারিখ
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
-                            <span className="text-4xl font-black text-amber-400">72%</span>
-                            <span className="text-sm font-bold text-white mt-1">সামগ্রিক নির্ভুলতা</span>
-                            <span className="text-xs text-slate-400 mt-1">১২টি মক টেস্ট সম্পন্ন</span>
-                        </div>
-                        <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
-                            <span className="text-4xl font-black text-emerald-400">85%</span>
-                            <span className="text-sm font-bold text-white mt-1">ইতিহাস ও সংবিধান</span>
-                            <span className="text-xs text-slate-400 mt-1">সর্বোচ্চ পারফর্মেন্স ক্যাটাগরি</span>
-                        </div>
-                        <div className="rounded-3xl border border-white/10 bg-[#0b1528] p-5 shadow-xl text-center flex flex-col items-center justify-center">
-                            <span className="text-4xl font-black text-blue-400">7 দিন</span>
-                            <span className="text-sm font-bold text-white mt-1">ধারাবাহিক স্টাডি স্ট্রিক</span>
-                            <span className="text-xs text-slate-400 mt-1">র‍্যাংক: টপ ১০%</span>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* View 6: Notes Download Vault */}
-            {currentTab === 'notes' && (
-                <StudioVault />
-            )}
-
-            {/* View 7: Studio Production Settings & Controls */}
             {currentTab === 'settings' && (
-                <div className="flex flex-col gap-6">
-                    <div className="p-5 rounded-3xl border border-white/10 bg-[#0b1528] shadow-xl">
-                        <h2 className="text-xl md:text-2xl font-black text-white">
-                            ⚙️ স্টুডিও প্রোডাকশন ও ব্রডকাস্ট কন্ট্রোল সেটিংস
-                        </h2>
-                        <p className="text-xs md:text-sm text-slate-400 mt-1">
-                            OBS Studio, YouTube Live, ওয়েবক্যাম, অডিও ফিল্টার এবং 4K রেকর্ডিং সেটআপ
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <StudioCameraAudioMixer />
-                        <StudioGraphicsBranding />
-                    </div>
-
-                    <div className="mt-4">
-                        <StudioBroadcastConsole
-                            tests={assessments}
-                            onLaunchOverlay={handleLaunchOverlay}
-                            onLaunchPlayer={handlePresent}
-                        />
-                    </div>
-                </div>
+                <StudioSettingsView
+                    assessments={assessments}
+                    onLaunchOverlay={handleLaunchOverlay}
+                    onLaunchPlayer={handlePresent}
+                />
             )}
 
             {/* Auto MP4 Video Generator Modal */}
@@ -330,7 +216,7 @@ export default function StudioClient({ assessments }: { assessments: any[] }) {
                 />
             )}
 
-            {/* Complete PresentationOverlay (with Whiteboard, Camera, TTS, Analytics, Confetti) */}
+            {/* Complete PresentationOverlay */}
             {overlayActive && (
                 <div className="fixed inset-0 z-[120] overflow-hidden bg-gray-950">
                     <PresentationOverlay

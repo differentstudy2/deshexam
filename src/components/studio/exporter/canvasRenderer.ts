@@ -480,9 +480,10 @@ export function drawQuestionFrame(
   const accentColor = params.theme === "obsidian-gold" ? GOLD : "#38bdf8";
 
   // Main Content Area Bounds (clean full-screen stage without top/bottom broadcast bars)
-  const padX = isVertical ? 56 : 165;
+  const padX = isVertical ? 56 : 130;
   const contentW = VW - padX * 2;
-  let curY = isVertical ? 96 : 58;
+  const hasExpVisible = Boolean(isRevealed && params.includeExplanation && cleanText(params.question?.explanation));
+  let curY = isVertical ? 140 : hasExpVisible ? 56 : 112;
 
   // Top-Left Sleek Question Ribbon Badge (Gold square icon + প্রশ্ন ০১ / ১০ + angled // slashes)
   const ribbonW = isVertical ? 320 : 325;
@@ -630,14 +631,14 @@ export function drawQuestionFrame(
   const qText = cleanText(params.question?.questionText || params.question?.question || params.question?.title || "প্রশ্ন");
   const qFontSize = isVertical
     ? qText.length > 90
-      ? 38
-      : 44
+      ? 44
+      : 52
     : qText.length > 100
-      ? 38
-      : 44;
+      ? 46
+      : 60;
   ctx.font = `800 ${qFontSize}px ${FONT_STACK}`;
   const qLines = wrapLines(ctx, qText, contentW - 110, 4);
-  const qCardH = Math.max(isVertical ? 235 : 205, qLines.length * (qFontSize * 1.35) + 98);
+  const qCardH = Math.max(isVertical ? 280 : 265, qLines.length * (qFontSize * 1.38) + 110);
 
   // Entrance slide-up
   const enterT = Math.min(1, params.relSec / 0.35);
@@ -749,10 +750,10 @@ export function drawQuestionFrame(
 
   const badgeColors = ["#4285F4", "#34A853", "#F9AB00", "#EA4335"];
   const cols = isVertical ? 1 : 2;
-  const gapX = 28;
-  const gapY = isVertical ? 22 : 20;
+  const gapX = 32;
+  const gapY = isVertical ? 26 : 26;
   const optW = isVertical ? contentW : (contentW - gapX) / 2;
-  const optH = isVertical ? 110 : 96;
+  const optH = isVertical ? 132 : 122;
 
   options.forEach((opt, idx) => {
     const col = idx % cols;
@@ -797,8 +798,8 @@ export function drawQuestionFrame(
     }
 
     // Option Letter Circle
-    const circleR = isVertical ? 27 : 24;
-    const cx = ox + 44;
+    const circleR = isVertical ? 32 : 30;
+    const cx = ox + 52;
     const cy = oy + optH / 2;
     ctx.beginPath();
     ctx.arc(cx, cy, circleR, 0, Math.PI * 2);
@@ -806,7 +807,7 @@ export function drawQuestionFrame(
     ctx.fill();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = `900 ${isVertical ? 27 : 25}px ${FONT_STACK}`;
+    ctx.font = `900 ${isVertical ? 32 : 30}px ${FONT_STACK}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const letter =
@@ -815,11 +816,11 @@ export function drawQuestionFrame(
 
     // Option Text
     const oText = cleanText(opt.text);
-    const oFont = isVertical ? (oText.length > 35 ? 28 : 33) : oText.length > 35 ? 26 : 31;
+    const oFont = isVertical ? (oText.length > 35 ? 32 : 40) : oText.length > 35 ? 32 : 40;
     ctx.fillStyle = isRevealed && isCorrect ? "#ecfdf5" : "#f8fafc";
     ctx.font = `700 ${oFont}px ${FONT_STACK}`;
     ctx.textAlign = "left";
-    ctx.fillText(oText, ox + 86, cy + 2, optW - (isRevealed && isCorrect ? 158 : 108));
+    ctx.fillText(oText, ox + 102, cy + 2, optW - (isRevealed && isCorrect ? 172 : 124));
 
     // Checkmark on correct option when revealed
     if (isRevealed && isCorrect) {

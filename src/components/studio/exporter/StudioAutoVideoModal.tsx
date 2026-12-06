@@ -128,8 +128,8 @@ export default function StudioAutoVideoModal({
     if (!canvas || !assets) return;
 
     const isVert = config.aspect === "9:16";
-    const pw = isVert ? 360 : 640;
-    const ph = isVert ? 640 : 360;
+    const pw = isVert ? 540 : 960;
+    const ph = isVert ? 960 : 540;
     if (canvas.width !== pw || canvas.height !== ph) {
       canvas.width = pw;
       canvas.height = ph;
@@ -374,9 +374,9 @@ export default function StudioAutoVideoModal({
         </div>
 
         {/* Main Body: Left Live Preview / Video Result | Right Settings */}
-        <div className="grid flex-1 grid-cols-1 lg:grid-cols-12 overflow-y-auto">
+        <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
           {/* Left Column: Live Canvas Preview OR Finished Video Player */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-between border-b lg:border-b-0 lg:border-r border-white/10 bg-[#030712] p-4 md:p-5 gap-4">
+          <div className="lg:col-span-6 flex flex-col items-center justify-between border-b lg:border-b-0 lg:border-r border-white/10 bg-[#030712] p-4 md:p-5 gap-4 min-h-0">
             <div className="w-full flex items-center justify-between text-xs text-slate-400">
               <span className="font-bold text-amber-300 uppercase tracking-wider">
                 {exportResult
@@ -508,7 +508,7 @@ export default function StudioAutoVideoModal({
           </div>
 
           {/* Right Column: Configuration Controls */}
-          <div className="lg:col-span-6 flex flex-col justify-between p-4 md:p-5 space-y-4 overflow-y-auto">
+          <div className="lg:col-span-6 flex flex-col justify-between p-4 md:p-5 space-y-4 min-h-0 lg:overflow-y-auto">
             <div className="space-y-4">
               {/* 1. Video Size, Aspect, Theme */}
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">

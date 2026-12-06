@@ -1,22 +1,16 @@
 'use client';
 
 import React, { ReactNode } from 'react';
+import Link from 'next/link';
 import {
     Home,
     Calendar,
-    GraduationCap,
-    BookOpen,
     Play,
-    CalendarRange,
-    BarChart3,
-    FileText,
     Settings,
-    Crown,
-    Headphones,
     Search,
-    Bell,
-    ChevronRight,
-    Radio
+    Film,
+    ArrowLeft,
+    X,
 } from 'lucide-react';
 
 export type StudioNavTab =
@@ -33,118 +27,119 @@ export type StudioNavTab =
 interface StudioLayoutProps {
     currentTab: StudioNavTab;
     onSelectTab: (tab: StudioNavTab) => void;
+    search?: string;
+    onSearchChange?: (val: string) => void;
+    onQuickAutoVideo?: () => void;
     children: ReactNode;
 }
 
 const NAV_ITEMS: { id: StudioNavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'ড্যাশবোর্ড', icon: <Home className="h-5 w-5" /> },
-    { id: 'mock_tests', label: 'মক টেস্ট', icon: <Calendar className="h-5 w-5" /> },
-    { id: 'courses', label: 'কোর্সসমূহ', icon: <GraduationCap className="h-5 w-5" /> },
-    { id: 'study_material', label: 'স্টাডি ম্যাটেরিয়াল', icon: <BookOpen className="h-5 w-5" /> },
-    { id: 'live_class', label: 'লাইভ ক্লাস', icon: <Play className="h-5 w-5" /> },
-    { id: 'revision', label: 'রিভিশন প্ল্যান', icon: <CalendarRange className="h-5 w-5" /> },
-    { id: 'progress', label: 'আমার অগ্রগতি', icon: <BarChart3 className="h-5 w-5" /> },
-    { id: 'notes', label: 'নোটস', icon: <FileText className="h-5 w-5" /> },
-    { id: 'settings', label: 'সেটিংস', icon: <Settings className="h-5 w-5" /> },
+    { id: 'mock_tests', label: 'মক টেস্ট ও কুইজ', icon: <Calendar className="h-5 w-5" /> },
+    { id: 'live_class', label: 'লাইভ ক্লাস স্টেজ', icon: <Play className="h-5 w-5" /> },
+    { id: 'settings', label: 'স্টুডিও সেটিংস', icon: <Settings className="h-5 w-5" /> },
 ];
 
 export default function StudioLayout({
     currentTab,
     onSelectTab,
+    search = '',
+    onSearchChange,
+    onQuickAutoVideo,
     children,
 }: StudioLayoutProps) {
     return (
         <div className="min-h-screen bg-[#040916] text-white flex flex-col font-sans selection:bg-amber-400 selection:text-slate-950">
-            {/* Top Bar matching Image 1 & 2 */}
+            {/* Clean Dedicated Creator Studio Top Bar */}
             <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#060d1f]/95 backdrop-blur-md px-4 sm:px-6 py-3">
                 <div className="max-w-[1720px] mx-auto flex items-center justify-between gap-4">
                     {/* Left Brand Title */}
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
+                        <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
                             <span className="text-xl md:text-2xl font-black tracking-tight text-white">
                                 Desh<span className="text-amber-400">Exam</span> Studio
                             </span>
-                        </div>
-                        <span className="hidden md:inline text-slate-500">|</span>
-                        <div className="hidden md:flex items-center gap-1.5 text-xs text-amber-300 font-bold">
-                            <span>📖</span>
-                            <span>সঠিক প্রস্তুতি, সফলতার পথে</span>
-                        </div>
+                        </Link>
+                        <span className="hidden md:inline text-slate-600">|</span>
+                        <span className="hidden md:inline-flex items-center rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                            ক্রিয়েটর ওয়ার্কস্পেস
+                        </span>
                     </div>
 
-                    {/* Center Search Input */}
+                    {/* Center Live Search Input */}
                     <div className="flex-1 max-w-md relative hidden sm:block">
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                         <input
                             type="text"
-                            placeholder="কোনো কিছু খুঁজুন..."
-                            className="w-full rounded-2xl border border-white/10 bg-black/40 py-2 pl-10 pr-4 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+                            value={search}
+                            onChange={(e) => onSearchChange?.(e.target.value)}
+                            placeholder="মক টেস্ট, কুইজ বা বিষয় খুঁজুন..."
+                            className="w-full rounded-lg border border-white/10 bg-black/40 py-2 pl-10 pr-9 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                         />
+                        {search && (
+                            <button
+                                onClick={() => onSearchChange?.('')}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white"
+                                aria-label="Clear search"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        )}
                     </div>
 
-                    {/* Right User & Notifications */}
-                    <div className="flex items-center gap-3">
-                        {/* Notification Bell with Badge 3 */}
-                        <button
-                            onClick={() => alert('৩টি নতুন লাইভ ক্লাস ও মক টেস্ট নোটিফিকেশন আছে')}
-                            className="relative p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition-colors"
+                    {/* Right Quick Action */}
+                    <div className="flex items-center gap-2.5">
+                        {onQuickAutoVideo && (
+                            <button
+                                onClick={onQuickAutoVideo}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 px-3.5 py-2 text-xs font-black text-slate-950 shadow-lg hover:brightness-105 transition-all"
+                            >
+                                <Film className="h-4 w-4" />
+                                <span className="hidden sm:inline">অটো MP4 বানান</span>
+                                <span className="sm:hidden">MP4</span>
+                            </button>
+                        )}
+                        <Link
+                            href="/"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.1] px-3 py-2 text-xs font-bold text-slate-300 hover:text-white transition-colors"
                         >
-                            <Bell className="h-5 w-5" />
-                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[10px] font-black text-white shadow">
-                                3
-                            </span>
-                        </button>
-
-                        {/* User Profile Avatar */}
-                        <div className="flex items-center gap-2.5 pl-2 border-l border-white/10">
-                            <div className="relative h-9 w-9 rounded-full overflow-hidden border-2 border-amber-400 bg-slate-800">
-                                <img
-                                    src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80"
-                                    alt="User Avatar"
-                                    className="h-full w-full object-cover"
-                                />
-                                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border border-black"></span>
-                            </div>
-                        </div>
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                            <span className="hidden md:inline">মূল সাইট</span>
+                        </Link>
                     </div>
                 </div>
             </header>
 
             {/* Main Studio Body: Left Sidebar + Center View */}
             <div className="flex-1 max-w-[1720px] w-full mx-auto flex flex-col lg:flex-row p-4 sm:p-6 gap-6">
-                {/* Left Sidebar matching Image 1 & 2 */}
-                <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 self-start flex flex-col gap-5">
+                {/* Focused Left Sidebar */}
+                <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 self-start flex flex-col gap-4">
                     {/* Brand Shield Logo Card */}
-                    <div className="rounded-3xl border border-white/10 bg-[#070e1f] p-5 shadow-2xl flex flex-col items-center text-center">
-                        {/* Golden DE Shield Logo */}
-                        <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 p-0.5 shadow-xl shadow-amber-500/20 flex items-center justify-center mb-3">
-                            <div className="h-full w-full rounded-2xl bg-[#091326] flex flex-col items-center justify-center border border-amber-400/30">
-                                <span className="text-xl font-black text-amber-400 tracking-wider">DE</span>
+                    <div className="rounded-xl border border-white/10 bg-[#070e1f] p-5 shadow-2xl flex flex-col items-center text-center">
+                        <div className="h-14 w-14 rounded-lg bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 p-0.5 shadow-xl shadow-amber-500/20 flex items-center justify-center mb-2.5">
+                            <div className="h-full w-full rounded-lg bg-[#091326] flex flex-col items-center justify-center border border-amber-400/30">
+                                <span className="text-lg font-black text-amber-400 tracking-wider">DE</span>
                             </div>
                         </div>
-
-                        <h2 className="text-lg font-black text-white">
+                        <h2 className="text-base font-black text-white">
                             Desh<span className="text-amber-400">Exam</span>
                         </h2>
-                        <span className="text-xs font-black uppercase text-amber-300 tracking-widest -mt-1">
-                            STUDIO
+                        <span className="text-[11px] font-black uppercase text-amber-300 tracking-widest -mt-0.5">
+                            CREATOR STUDIO
                         </span>
-                        <p className="mt-1 text-[9px] font-bold text-slate-400 tracking-wider uppercase">
-                            LEARN • PRACTICE • SUCCEED
-                        </p>
                     </div>
 
-                    {/* Navigation Menu */}
-                    <nav className="rounded-3xl border border-white/10 bg-[#070e1f] p-3 shadow-2xl flex flex-col gap-1.5">
+                    {/* Focused Navigation Menu */}
+                    <nav className="rounded-xl border border-white/10 bg-[#070e1f] p-3 shadow-2xl flex flex-col gap-1.5">
                         {NAV_ITEMS.map((item) => {
                             const isActive = currentTab === item.id;
                             return (
                                 <button
                                     key={item.id}
                                     onClick={() => onSelectTab(item.id)}
-                                    className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-xs md:text-sm font-black transition-all ${
+                                    className={`flex items-center gap-3.5 px-4 py-3 rounded-lg text-xs md:text-sm font-black transition-all ${
                                         isActive
-                                            ? 'bg-amber-400 text-slate-950 shadow-xl shadow-amber-500/20 scale-[1.02]'
+                                            ? 'bg-amber-400 text-slate-950 shadow-xl shadow-amber-500/20 scale-[1.01]'
                                             : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
                                     }`}
                                 >
@@ -159,32 +154,6 @@ export default function StudioLayout({
                             );
                         })}
                     </nav>
-
-                    {/* Bottom Upgrade Card matching Image 1 & 2 */}
-                    <div className="rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-950/40 via-amber-900/20 to-[#070e1f] p-4 flex flex-col gap-2.5 shadow-xl">
-                        <div className="flex items-center gap-2">
-                            <Crown className="h-5 w-5 text-amber-400" />
-                            <h4 className="text-xs font-black text-white">Premium Plan</h4>
-                        </div>
-                        <p className="text-[11px] text-amber-200">
-                            আরও বেশি সুবিধা পান — আনলিমিটেড মক টেস্ট ও লাইভ ক্লাস।
-                        </p>
-                        <button
-                            onClick={() => alert('প্রিমিয়াম প্ল্যান প্যাকেজ সমূহ শীঘ্রই চালু হবে')}
-                            className="mt-1 w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1 shadow-md transition-transform active:scale-95"
-                        >
-                            Upgrade Now ➔
-                        </button>
-                    </div>
-
-                    {/* Help / Contact Footer */}
-                    <div className="rounded-2xl border border-white/5 bg-white/[0.02] p-3 flex items-center gap-3 text-xs text-slate-400">
-                        <Headphones className="h-4 w-4 text-amber-400 shrink-0" />
-                        <div>
-                            <span className="font-bold text-slate-300 block">সাহায্য চাই?</span>
-                            <span className="text-[10px] text-slate-400">আমাদের সাথে যোগাযোগ করুন</span>
-                        </div>
-                    </div>
                 </aside>
 
                 {/* Center Main Stage Content */}
